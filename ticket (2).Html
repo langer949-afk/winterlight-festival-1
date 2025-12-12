@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets buchen | Winterlight Festival</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Krona+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* [GRUNDSTIL & LAYOUT] */
+        body { 
+            font-family: 'Krona One', sans-serif; margin: 0; padding: 0; min-height: 100vh; 
+            background-color: #0d0d0d; color: #f0f0f0; text-align: center; line-height: 1.6; 
+            position: relative; 
+        }
+        .hintergrund-bild { 
+            position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; z-index: -1; 
+            /* BITTE HIER IHR HINTERGRUNDBILD EINFÜGEN: */
+            background-image: url('Winterlight Festival.png'); 
+            background-size: cover; background-position: center center; background-repeat: no-repeat; 
+            filter: brightness(1.2); 
+        }
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 20px 0; }
+        .main-content { 
+            background: rgba(13, 13, 13, 0.9); padding: 50px 20px; min-height: 70vh; 
+            margin-top: 50px; border: 2px solid #00fff2; 
+        }
+        h1 { color: #ff004c; font-size: 3em; letter-spacing: 5px; text-shadow: 0 0 10px rgba(255, 0, 76, 0.5); }
+        h2 { color: #00fff2; text-transform: uppercase; letter-spacing: 2px; margin-top: 20px; }
+        
+        .ticket-form {
+            max-width: 1000px; margin: 40px auto; padding: 30px; background-color: rgba(0, 0, 0, 0.7);
+            border: 3px solid #ff004c; border-radius: 5px; text-align: left; font-family: sans-serif;
+            position: relative; 
+        }
+
+        /* [NAVIGATIONS STYLES] */
+        header { background-color: rgba(0, 0, 0, 0.75); padding: 20px 0; border-bottom: 5px solid #ff004c; }
+        .navigation { text-align: right; display: flex; justify-content: flex-end; gap: 10px; }
+        .nav-button { 
+            display: inline-block; background-color: transparent; color: #f0f0f0; padding: 10px 18px; 
+            text-decoration: none; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; 
+            border: 2px solid #00fff2; transition: all 0.2s ease-in-out; box-shadow: 0 0 5px rgba(0, 255, 242, 0.5);
+        }
+        .nav-button:hover { 
+            background-color: #00fff2; color: black; border-color: #ff004c; 
+            transform: scale(1.05); box-shadow: 0 0 15px #ff004c;
+        }
+        .ticket-button { 
+            background-color: #ff004c; color: black; border: 2px solid #ff004c; 
+            font-weight: 900; transform: scale(1.05); box-shadow: 0 0 20px #ff004c;
+            cursor: default;
+        }
+        
+        /* [LAYOUT: SIDE-BY-SIDE GRID FÜR HAUPTBEREICHE] */
+        .booking-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .booking-steps-grid fieldset {
+            height: 100%; padding: 20px; margin: 0;
+        }
+        
+        /* [IMAGE PLACEHOLDER STYLING] */
+        .section-image-placeholder {
+            width: 100%;
+            height: 100px;
+            background-color: #333;
+            border: 2px dashed #00fff2;
+            color: #00fff2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        /* [PREISTABELLE STYLING] */
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .price-table th, .price-table td {
+            padding: 8px;
+            border: 1px solid #444;
+        }
+        .price-table th {
+            background-color: #ff004c;
+            color: black;
+            text-align: left;
+        }
+        .price-table td {
+            text-align: right;
+            color: #f0f0f0;
+        }
+        .price-table tr:nth-child(even) {
+            background-color: rgba(255, 0, 76, 0.1);
+        }
+        .price-table .mwst {
+            color: #00fff2;
+        }
+
+        /* [TICKET VISUALISIERUNG NEU & OPTIMIERT] */
+        .ticket-banner-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .ticket-visual {
+            width: 200px;
+            height: 120px;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            text-shadow: 0 0 5px black;
+            font-size: 0.8em;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s; 
+        }
+        .ticket-visual:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #00fff2;
+        }
+
+        /* Farbschemata der Tickets */
+        .ticket-visual.vip {
+            background: linear-gradient(135deg, #990000, #ff4c4c); /* Tiefes Rot */
+            color: #ffd700; /* Gold-Gelb */
+            border: 3px solid #ffd700;
+        }
+        .ticket-visual.premium {
+            background: #111; /* Fast Schwarz */
+            color: #c0c0c0; /* Silber */
+            border: 3px solid #c0c0c0;
+        }
+        .ticket-visual.festival {
+            background: linear-gradient(135deg, #004c99, #6699ff); /* Blau */
+            color: #e0f7fa; /* Hellblau */
+            border: 3px solid #00fff2;
+        }
+        .ticket-visual.daypass {
+            background: #f0f0f0; /* Weiß */
+            color: #0d0d0d; /* Dunkle Schrift */
+            border: 3px solid #ff004c;
+        }
+
+        /* Logo und Titel OPTIMIERUNG */
+        .ticket-visual h4 {
+            margin: 5px 0 0 0;
+            font-size: 1.2em; 
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .ticket-visual .logo {
+            font-size: 2.5em; 
+            margin-top: 5px;
+        }
+        .ticket-visual.festival::before, .ticket-visual.festival::after {
+            content: '❄️';
+            position: absolute;
+            font-size: 1.5em;
+            opacity: 0.8;
+        }
+        .ticket-visual.festival::before { top: 5px; left: 5px; }
+        .ticket-visual.festival::after { bottom: 5px; right: 5px; }
+        /* [ENDE TICKET VISUALISIERUNG] */
+
+
+        /* [FORMULARELEMENTE] */
+        .ticket-form label { display: block; margin-bottom: 5px; margin-top: 15px; color: #00fff2; font-weight: bold; }
+        .ticket-form input[type="text"], .ticket-form input[type="number"], .ticket-form input[type="password"], .ticket-form select {
+            width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ff004c; background-color: #333;
+            color: #f0f0f0; box-sizing: border-box; border-radius: 3px; font-size: 1em;
+        }
+        .option-group { border: 2px dashed #00fff2; border-radius: 5px; }
+        .option-group legend { color: #ff004c; font-weight: bold; padding: 0 10px; font-size: 1.1em; }
+        .checkbox-container label, .radio-container label { display: inline; font-weight: normal; color: #ccc; margin-left: 10px; }
+        .cvc-input { max-width: 120px; display: inline-block; margin-right: 20px; }
+        .agb-container { margin-top: 20px; padding: 15px; background: rgba(255, 0, 76, 0.1); border: 1px solid #ff004c; }
+        .ticket-form button[type="submit"] {
+            display: block; width: 100%; padding: 15px; margin-top: 30px; background-color: #ff004c;
+            color: black; font-family: 'Krona One', sans-serif; font-size: 1.2em; border: none;
+            cursor: pointer; transition: background-color 0.2s;
+        }
+
+        /* [LADE-ANIMATION CSS] */
+        #loading-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); color: #00fff2; display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; z-index: 10; border-radius: 5px;
+        }
+        .spinner {
+            border: 8px solid rgba(255, 255, 255, 0.3); border-top: 8px solid #ff004c;
+            border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        footer { margin-top: 50px; padding: 20px 0; background-color: rgba(0, 0, 0, 0.6); }
+    </style>
+</head>
+<body>
+
+    <div class="hintergrund-bild"></div>
+
+    <header>
+        <div class="container">
+            <nav class="navigation">
+                <a href="index.html" class="nav-button"><i class="fas fa-home"></i> Home</a> 
+                <a href="shop.html" class="nav-button"><i class="fas fa-shopping-bag"></i> Shop / Merch</a>
+                <a href="galerie.html" class="nav-button"><i class="fas fa-images"></i> Galerie</a>
+                <a href="lineup.html" class="nav-button"><i class="fas fa-microphone-alt"></i> LINEUP</a>
+                <a href="Ticket.Html" class="nav-button ticket-button"><i class="fas fa-ticket-alt"></i> TICKETS</a> 
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="main-content">
+            <div class="container">
+                <h1>TICKET & PAKET BUCHUNG</h1>
+                <h2>Stellen Sie Ihr individuelles Festival-Erlebnis zusammen</h2>
+                
+                <form class="ticket-form" id="bookingForm" onsubmit="simulateBooking(event)">
+                    
+                    <div id="loading-overlay">
+                        <div class="spinner"></div>
+                        <p style="font-size: 1.2em; font-weight: bold;">Buchung wird verarbeitet und Zahlung verifiziert...</p>
+                        <p>Dies kann einen Moment dauern.</p>
+                    </div>
+
+                    <fieldset class="option-group" style="margin-bottom: 30px; padding: 20px;">
+                        <legend>1. Tickets & Teilnehmer</legend>
+                        
+                        <h3 style="color: #00fff2; text-align: center; margin-bottom: 30px;">
+                            <i class="fas fa-ticket-alt"></i> Wählen Sie Ihre exklusive Ticket-Stufe
+                        </h3>
+
+                        <div class="ticket-banner-container">
+                            
+                            <div class="ticket-visual vip">
+                                <div class="logo">VIP</div>
+                                <h4>ULTIMATE ACCESS</h4>
+                                <p>Rot / Goldenes Logo & Schrift</p>
+                            </div>
+                            
+                            <div class="ticket-visual premium">
+                                <div class="logo">PREM</div>
+                                <h4>PREMIUM PASS</h4>
+                                <p>Schwarz / Silbernes Logo & Schrift</p>
+                            </div>
+                            
+                            <div class="ticket-visual festival">
+                                <div class="logo">WLF</div>
+                                <h4>FESTIVAL PASS</h4>
+                                <p>Blau / Hellblau & Schneeflocken</p>
+                            </div>
+                            
+                            <div class="ticket-visual daypass">
+                                <div class="logo" style="color: #ff004c;">DAY</div>
+                                <h4>TAGESKARTE</h4>
+                                <p style="color: #0d0d0d;">Rein Weiß / Schwarze Schrift</p>
+                            </div>
+                            
+                        </div>
+                        <table class="price-table">
+                            <thead>
+                                <tr>
+                                    <th>Ticket-Typ</th>
+                                    <th>Brutto-Preis</th>
+                                    <th>MwSt. (7%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>VIP Ticket (Zugang zu allen Bereichen)</td>
+                                    <td>499,00 €</td>
+                                    <td class="mwst">32,79 €</td>
+                                </tr>
+                                <tr>
+                                    <td>Premium Ticket (inkl. Backstage-Pass)</td>
+                                    <td>299,00 €</td>
+                                    <td class="mwst">19,65 €</td>
+                                </tr>
+                                <tr>
+                                    <td>Festival Ticket (3 Tage: 24.-26.12.2025)</td>
+                                    <td>199,00 €</td>
+                                    <td class="mwst">13,09 €</td>
+                                </tr>
+                                <tr>
+                                    <td>Tagesticket (Mi, Fr, Sa)</td>
+                                    <td>79,00 €</td>
+                                    <td class="mwst">5,19 €</td>
+                                </tr>
+                                <tr>
+                                    <td>Abendkasse</td>
+                                    <td>89,00 €</td>
+                                    <td class="mwst">5,84 €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="color: #999; font-size: 0.85em; text-align: left; margin-top: 10px;">Alle Ticketpreise beinhalten 7% ermäßigte Mehrwertsteuer.</p>
+                        
+                        <label for="ticket_typ">Ticket-Typ auswählen:</label>
+                        <select id="ticket_typ" name="ticket_typ" required>
+                            <option value="" disabled selected>Bitte wählen</option>
+                            
+                            <option value="VIP">VIP Ticket (499,00 € / Rot-Gold)</option>
+                            <option value="PREMIUM">Premium Ticket (299,00 € / Schwarz-Silber)</option>
+                            <option value="FULL">Festival Ticket (199,00 € / Blau-Hellblau)</option>
+                            
+                            <option value="DAY_WED">Tagesticket: Mittwoch, 24.12.2025 (79,00 € / Weiß)</option>
+                            <option value="DAY_FRI">Tagesticket: Freitag, 26.12.2025 (79,00 € / Weiß)</option>
+                            <option value="DAY_SAT">Tagesticket: Samstag, 27.12.2025 (79,00 € / Weiß)</option>
+                            <option value="DOOR">Abendkasse (89,00 € / Weiß)</option>
+                        </select>
+                        
+                        <label for="anzahl">Anzahl der Tickets:</label>
+                        <input type="number" id="anzahl" name="anzahl" min="1" max="10" required>
+                        <label for="name">Ihr vollständiger Name:</label>
+                        <input type="text" id="name" name="name" required>
+                    </fieldset>
+                    
+                    <div class="booking-steps-grid">
+                        
+                        <fieldset class="option-group">
+                            <legend>2. Transport & Anreise</legend>
+                            <div class="section-image-placeholder">
+                                [Image Platzhalter: Zug, Shuttle, Bus]
+                            </div>
+                            <h4 style="color: #00fff2; margin-top: 5px;">Shuttle & Bus</h4>
+                            <div class="checkbox-container"><input type="checkbox" id="shuttle_lokal" name="shuttle_lokal" value="JA"><label for="shuttle_lokal">Lokaler Shuttle (Bahnhof)</label></div>
+                            <div class="checkbox-container"><input type="checkbox" id="shuttle_hardtours" name="shuttle_hardtours" value="JA"><label for="shuttle_hardtours">Hardtours Fernbus-Service</label></div>
+                            
+                            <hr style="border-color: #555; margin: 15px 0;">
+                            
+                            <h4 style="color: #ff004c; margin-top: 5px;">Deutsche Bahn</h4>
+                            <label for="db_typ" style="margin-top: 0; color: #00fff2; font-weight: normal;">Zugtyp & Klasse:</label>
+                            <select id="db_typ" name="db_typ">
+                                <option value="" selected>Kein DB Ticket</option><option value="ICE_2">ICE / 2. Klasse</option>
+                                <option value="IC_2">IC / 2. Klasse</option><option value="ICE_1">ICE / 1. Klasse</option>
+                            </select>
+                            <div class="checkbox-container"><input type="checkbox" id="db_platz" name="db_platz" value="JA"><label for="db_platz" style="color: #00fff2;">Platzreservierung gewünscht</label></div>
+                        </fieldset>
+
+                        <fieldset class="option-group">
+                            <legend>3. Unterkunft vor Ort</legend>
+                            <div class="section-image-placeholder">
+                                [Image Platzhalter: Hotel und Hostel]
+                            </div>
+                            <label for="acc_location">Bevorzugter Standort (City):</label>
+                            <input type="text" id="acc_location" name="acc_location" placeholder="City oder Stadtteil">
+                            <hr style="border-color: #555; margin: 15px 0;">
+                            <h4 style="color: #00fff2; margin-top: 5px;">Hotelbuchung</h4>
+                            <div class="checkbox-container"><input type="checkbox" id="acc_hotel" name="acc_hotel" value="JA"><label for="acc_hotel">Hotel buchen</label></div>
+                            <label for="hotel_bett">Betten-Typ:</label>
+                            <select id="hotel_bett" name="hotel_bett"><option value="EINZEL">Einzelbett</option><option value="DOPPEL" selected>Doppelbett</option></select>
+                            <label for="hotel_pension">Verpflegung:</label>
+                            <select id="hotel_pension" name="hotel_pension">
+                                <option value="KEIN">Kein Essen</option><option value="FRUEHSTUECK">Frühstück</option>
+                                <option value="HALBPENSION">Halbpension</option><option value="VOLLPENSION">Vollpension</option>
+                            </select>
+                            <hr style="border-color: #555; margin: 15px 0;">
+                            <h4 style="color: #ff004c; margin-top: 5px;">Hostelbuchung</h4>
+                            <div class="checkbox-container"><input type="checkbox" id="acc_hostel" name="acc_hostel" value="JA"><label for="acc_hostel">Hostel buchen</label></div>
+                            <label for="hostel_zimmer">Zimmergröße:</label>
+                            <select id="hostel_zimmer" name="hostel_zimmer">
+                                <option value="DREIBETT">3-Bett-Zimmer</option><option value="VIERBETT">4-Bett-Zimmer</option>
+                                <option value="GROSSRAUM">Großraum / Mehrbettzimmer</option>
+                            </select>
+                        </fieldset>
+
+                        <fieldset class="option-group">
+                            <legend>4. Flug & Extras</legend>
+                            <h4 style="color: #00fff2; margin-top: 5px;">Flugoption</h4>
+                            <div class="section-image-placeholder">
+                                [Image Platzhalter: Flugzeug]
+                            </div>
+                            <label for="airline">Airline auswählen:</label>
+                            <select id="airline" name="airline">
+                                <option value="" disabled selected>Airline wählen</option><option value="LH">Lufthansa</option>
+                                <option value="RY">Ryanair</option><option value="EW">Eurowings</option>
+                            </select>
+                            <label for="flug_klasse">Flugklasse:</label><select id="flug_klasse" name="flug_klasse"><option value="ECO" selected>Economy Class</option><option value="BUS">Business Class</option></select>
+                            <label for="abflugort">Abflug-Flughafen:</label><input type="text" id="abflugort" name="abflugort" placeholder="IATA-Code, z.B. TXL">
+                            <label for="gepaeck">Gepäckoption:</label>
+                            <select id="gepaeck" name="gepaeck">
+                                <option value="KLEIN">Handgepäck</option><option value="STANDARD" selected>Standard (20kg)</option>
+                            </select>
+                            <p style="color: #ff004c; font-size: 0.85em; text-align: right;">*Gepäck ist zuschlagpflichtig.</p>
+
+                            <hr style="border-color: #555; margin: 15px 0;">
+                            <h4 style="color: #ff004c; margin-top: 5px;">Versicherungen</h4>
+                            <div class="checkbox-container">
+                                <input type="checkbox" id="v_reise" name="v_reise" value="JA">
+                                <label for="v_reise">Reiseversicherung (+15,90 €)</label>
+                            </div>
+                            <div class="checkbox-container">
+                                <input type="checkbox" id="v_ruecktritt" name="v_ruecktritt" value="JA">
+                                <label for="v_ruecktritt">Reiserücktrittsversicherung (+29,90 €)</label>
+                            </div>
+                        </fieldset>
+
+                    </div>
+                    <fieldset class="option-group" style="margin-top: 30px; padding: 20px;">
+                        <legend>5. Bezahlung & Kasse</legend>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h4 style="color: #00fff2; margin-top: 5px;">Zahlungsmethode</h4>
+                                <div class="radio-container"><input type="radio" id="pay_apple" name="zahlmethode" value="APPLEPAY" required><label for="pay_apple"><i class="fab fa-apple-pay"></i> Apple Pay</label></div>
+                                <div class="radio-container"><input type="radio" id="pay_google" name="zahlmethode" value="GOOGLEPAY"><label for="pay_google"><i class="fab fa-google-pay"></i> Google Pay</label></div>
+                                <div class="radio-container"><input type="radio" id="pay_paypal" name="zahlmethode" value="PAYPAL"><label for="pay_paypal"><i class="fab fa-paypal"></i> PayPal</label></div>
+                                <div class="radio-container"><input type="radio" id="pay_creditcard" name="zahlmethode" value="CREDITCARD"><label for="pay_creditcard"><i class="far fa-credit-card"></i> Kreditkarte (Visa / Mastercard)</label></div>
+                                <div class="radio-container"><input type="radio" id="pay_klarna" name="zahlmethode" value="KLARNA"><label for="pay_klarna">Klarna / Rechnung</label></div>
+                                <div class="radio-container"><input type="radio" id="pay_transfer" name="zahlmethode" value="TRANSFER"><label for="pay_transfer"><i class="fas fa-university"></i> Sofortüberweisung</label></div>
+                            </div>
+                            <div>
+                                <h4 style="color: #ff004c; margin-top: 5px;">Verifizierung</h4>
+                                <label for="card_number">Kreditkartennummer (simuliert):</label>
+                                <input type="text" id="card_number" name="card_number" placeholder="XXXX XXXX XXXX XXXX" maxlength="16">
+                                <label for="cvc_code" style="display: inline-block;">Sicherheits-Code (CVC/CVV):</label>
+                                <input type="password" id="cvc_code" name="cvc_code" placeholder="***" maxlength="4" class="cvc-input">
+                            </div>
+                        </div>
+                    </fieldset>
+                    
+                    <div class="agb-container">
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="agb_zustimmung" name="agb_zustimmung" required>
+                            <label for="agb_zustimmung">Ich stimme den <a href="agb.html" style="color:#00fff2;">AGB und Datenschutzbestimmungen</a> zu.</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit">BUCHUNG ABSCHLIESSEN & BESTÄTIGEN</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-legal-links">
+                <a href="impressum.html" class="nav-button">IMPRESSUM</a>
+                <span>|</span>
+                <a href="datenschutz.html" class="nav-button">DATENSCHUTZ</a>
+            </div>
+            <p class="copyright">(c) WinterlightFestival | WLF Event Management & Production GmbH</p>
+        </div>
+    </footer>
+
+    <script>
+        function simulateBooking(event) {
+            event.preventDefault(); 
+            const form = document.getElementById('bookingForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.style.display = 'flex'; 
+
+            setTimeout(() => {
+                // Weiterleitung zur Bestätigungsseite (Bestätigung.html)
+                window.location.href = "bestaetigung.html";
+            }, 3000); 
+        }
+    </script>
+</body>
+</html>

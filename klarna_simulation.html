@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klarna Rechnung Simulation</title>
+    <style>
+        :root {
+            --klarna-pink: #ffb3c8;
+            --bg-light: #fafafa;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .klarna-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .klarna-box h2 {
+            color: black;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--klarna-pink);
+            padding-bottom: 10px;
+        }
+        
+        .klarna-logo {
+            color: var(--klarna-pink);
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .klarna-box label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .klarna-box input[type="email"] {
+            width: 90%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .klarna-button {
+            background-color: var(--klarna-pink);
+            color: black;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .klarna-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="klarna-box">
+        <div class="klarna-logo">Klarna</div>
+        <h2>Kauf auf Rechnung</h2>
+        <p>Ihre Rechnung über <span id="payment-amount">0,00 €</span> wird in 14 Tagen fällig.</p>
+
+        <form id="klarna-form">
+            <p style="color: gray; font-size: 0.9em;">
+                Dies ist eine Simulation. Echte Daten werden NICHT verarbeitet.
+            </p>
+            <label for="email">E-Mail zur Rechnungsstellung</label>
+            <input type="email" id="email" value="rechnung@klarna.com" required>
+
+            <button type="submit" class="klarna-button">Kauf Abschließen</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const totalCost = sessionStorage.getItem('finalTotalCost') || '0.00';
+            document.getElementById('payment-amount').textContent = totalCost.replace('.', ',') + ' €';
+
+            document.getElementById('klarna-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert("Simuliert: Rechnungskauf akzeptiert. Sie erhalten die Rechnung von Klarna. Sie werden zurückgeleitet.");
+                window.location.href = 'confirmation.html';
+            });
+        });
+    </script>
+</body>
+</html>

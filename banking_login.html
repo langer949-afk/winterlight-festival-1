@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sichere Überweisung | Direkt-Banking</title>
+    
+    <style>
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --bank-brand: #0096ff; 
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .banking-container {
+            background-color: rgba(10, 20, 32, 0.9);
+            padding: 40px;
+            border-radius: 10px;
+            border: 3px solid var(--neon-blue);
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 0 20px var(--neon-blue);
+            text-align: left;
+        }
+
+        .banking-container h1 {
+            color: var(--neon-pink);
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 0 5px var(--neon-pink);
+            font-size: 1.8em;
+        }
+
+        .banking-container h2 {
+            color: var(--bank-brand);
+            font-size: 1.2em;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--neon-pink);
+            background: #222;
+            color: var(--text-light);
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .transfer-details {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border: 1px dashed var(--neon-pink);
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .transfer-details p {
+            margin: 5px 0;
+            font-size: 1em;
+            color: #ddd;
+        }
+        
+        .tan-display {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: var(--neon-pink);
+            text-align: center;
+            padding: 15px;
+            border: 3px solid var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink);
+            margin-top: 10px;
+            background: rgba(255, 0, 255, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        .submit-button {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+        }
+        
+        .submit-button:hover {
+            background-color: #00b0ff;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .generate-button {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .generate-button:hover {
+            background-color: #5a6268;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="banking-container">
+        <h1>Sichere Direktüberweisung (Klarna)</h1>
+        <h2>Bestellung: Winterlight Festival GmbH</h2>
+
+        <form id="banking-form">
+            
+            <div class="form-group">
+                <label for="bank_select">Wählen Sie Ihre Bank / Institution:</label>
+                <select id="bank_select" required>
+                    <option value="">-- Bank auswählen --</option>
+                    <optgroup label="Nationale Banken (DE/AT/CH)">
+                        <option value="de_deutsche">Deutsche Bank</option>
+                        <option value="de_sparkasse">Sparkasse</option>
+                        <option value="at_erste">Erste Bank (AT)</option>
+                    </optgroup>
+                    <optgroup label="Internationale Banken">
+                        <option value="us_bank_america">Bank of America (US)</option>
+                        <option value="gb_barclays">Barclays (UK)</option>
+                        <option value="jp_mizuho">Mizuho Bank (JP)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="user_iban">Ihre IBAN / Kontonummer:</label>
+                <input type="text" id="user_iban" required placeholder="Geben Sie hier Ihre IBAN ein (z.B. DE12 3456 7890 ...)">
+            </div>
+            
+            <div class="transfer-details">
+                <h2>Freizugebende Transaktion</h2>
+                <p><strong>Empfänger BIC:</strong> <strong id="generated_bic">WLFEDEF1XXX</strong></p>
+                <p><strong>Betrag:</strong> <span id="payment-amount">€ 254,00</span></p>
+                <p><strong>Verwendungszweck:</strong> #WLF-<span id="order-id">000000</span></p>
+            </div>
+            
+            <div class="form-group">
+                <label>Generierte Sicherheitsnummer (TAN):</label>
+                <div id="generated_tan" class="tan-display">XXXXXX</div>
+            </div>
+
+            <div class="form-group">
+                <label for="user_tan">Geben Sie die oben gezeigte TAN zur Freigabe ein:</label>
+                <input type="text" id="user_tan" required placeholder="Ihre TAN">
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="button generate-button" onclick="resetTan()">Neue TAN anfordern</button>
+                <button type="submit" class="button submit-button">Zahlung Freigeben</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        // [ ... JS Logik zur TAN/BIC Generierung und Formular-Handling bleibt hier ... ]
+
+        function generateRandomNumber(length) {
+            let result = '';
+            const characters = '0123456789';
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+        
+        function generateRandomBicExtension() {
+            let result = '';
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            for (let i = 0; i < 3; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+
+        const BIC_MAPPING = {
+            'de_deutsche': 'DEUTDEFF', 'de_sparkasse': 'SPSEDE33', 'at_erste': 'GIBAATWW', 
+            'us_bank_america': 'BOFAUS3N', 'gb_barclays': 'BARCGB22', 'jp_mizuho': 'MHCBJPJT',
+            'default': 'WLFEINTL'
+        };
+
+        const generatedTanDisplay = document.getElementById('generated_tan');
+        const generatedBicDisplay = document.getElementById('generated_bic');
+        const bankSelect = document.getElementById('bank_select');
+        const bankingForm = document.getElementById('banking-form');
+        
+        // Initialer Betrag und ID (Platzhalter, da Session Storage im neuen Fenster nicht automatisch übernommen wird)
+        document.getElementById('payment-amount').textContent = '€ 254,00';
+        document.getElementById('order-id').textContent = generateRandomNumber(6);
+
+        function resetTan() {
+            const newTan = generateRandomNumber(6);
+            generatedTanDisplay.textContent = newTan;
+            
+            const selectedBank = bankSelect.value;
+            const baseBic = BIC_MAPPING[selectedBank] || BIC_MAPPING['default'];
+            const newBic = baseBic + generateRandomBicExtension();
+            generatedBicDisplay.textContent = newBic;
+            
+            document.getElementById('user_tan').value = '';
+        }
+        
+        window.onload = resetTan;
+        bankSelect.addEventListener('change', resetTan);
+
+
+        bankingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userIban = document.getElementById('user_iban').value.replace(/\s/g, '');
+            const userTan = document.getElementById('user_tan').value;
+            const requiredTan = generatedTanDisplay.textContent;
+            
+            // IBAN-Längenprüfung (simuliert Validierung)
+            if (userIban.length < 15) {
+                alert('Fehlermeldung der Bank: Die eingegebene IBAN/Kontonummer ist ungültig.');
+                return;
+            }
+
+            // TAN-Prüfung
+            if (userTan === requiredTan && userTan.length === 6) {
+                alert('✅ Zahlung erfolgreich freigegeben. Sie werden zurück zum Händler geleitet.');
+                window.close(); // Simuliert die Rückleitung zum Payment Gateway
+            } else {
+                alert('Fehler: Die eingegebene TAN ist falsch. Bitte versuchen Sie es erneut.');
+            }
+        });
+        
+    </script>
+</body>
+</html>

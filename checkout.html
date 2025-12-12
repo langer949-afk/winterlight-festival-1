@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Checkout & Zahlung (3/3)</title>
+    <link rel="stylesheet" href="bank_auth_styles.css"> <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--neon-pink);
+            border-bottom: 2px dashed rgba(255, 0, 255, 0.3);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        
+        /* --- Zahlungsoptionen --- */
+        .payment-methods-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .payment-method-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+        
+        .payment-method-item.selected {
+             border-color: var(--neon-blue);
+             background: rgba(0, 20, 40, 0.6);
+        }
+
+        .payment-method-label {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .payment-method-label input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: var(--neon-pink);
+        }
+        
+        .payment-details-form {
+            display: none;
+            padding: 15px;
+            border-top: 1px dashed #444;
+            margin-top: 10px;
+        }
+        
+        .payment-details-form label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #ccc;
+        }
+        
+        .payment-details-form input,
+        .payment-details-form select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #555;
+            background-color: #111;
+            color: var(--text-light);
+            border-radius: 4px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        
+        .card-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .card-group > div {
+            flex: 1;
+        }
+        
+        .card-logo-container {
+             display: flex;
+             gap: 10px;
+             margin-bottom: 10px;
+        }
+        
+        .card-logo-container img {
+             height: 20px;
+             opacity: 0.8;
+        }
+        
+        /* Klarna Hinweis */
+        .klarna-hint {
+             color: #999;
+             font-size: 0.8em;
+             margin-top: -10px;
+             margin-bottom: 15px;
+        }
+        
+        /* PayPal Hinweis */
+        .paypal-hint {
+            background-color: #00457C;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .paypal-hint a {
+            color: var(--highlight-yellow);
+            text-decoration: none;
+        }
+        
+        /* Manuelle Überweisung */
+        .manual-transfer-info {
+             background: rgba(255, 255, 255, 0.1);
+             padding: 15px;
+             border-radius: 4px;
+             font-size: 0.9em;
+        }
+        .manual-transfer-info strong {
+             color: var(--neon-pink);
+        }
+        
+        /* --- Loading State für Button --- */
+        .loading {
+            background-color: #666; /* Grauer Button während des Ladens */
+            cursor: not-allowed;
+            animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+
+
+        /* --- Zusammenfassung und Buttons (Standard) --- */
+        .summary-box {
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .summary-total {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--neon-pink);
+        }
+        
+        .continue-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .continue-button:hover:not(.loading) {
+            background-color: var(--neon-blue);
+        }
+        
+        .back-button {
+             background: none;
+             color: var(--text-light);
+             border: 1px solid #666;
+             padding: 10px 20px;
+             text-decoration: none;
+             border-radius: 6px;
+             display: inline-block;
+             margin-top: 10px;
+             text-align: center;
+             width: 100%;
+             box-sizing: border-box;
+        }
+        
+        /* NEUER EXIT BUTTON STYLE */
+        .exit-button {
+             background: none;
+             color: #ff8888;
+             border: 1px solid #ff8888;
+             padding: 10px 15px;
+             border-radius: 6px;
+             cursor: pointer;
+             float: right; /* Platziert den Button oben rechts */
+             margin-top: -5px; 
+             font-size: 0.9em;
+        }
+        .exit-button:hover {
+             background-color: rgba(255, 0, 0, 0.1);
+             color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>✅ Checkout & Zahlung (3/3)</h1>
+        <p style="color: #ccc;">Bitte überprüfen Sie Ihre Bestellung und wählen Sie Ihre Zahlungsmethode.</p>
+    </header>
+
+    <main>
+        
+        <button class="exit-button" onclick="exitToStartPage()">❌ Bestellung abbrechen und zur Startseite</button>
+
+        <h2>🛍️ Bestellübersicht</h2>
+        <div class="summary-box">
+            <div id="summary-details">
+                </div>
+            
+            <hr style="border: 1px dotted #333; margin: 15px 0;">
+
+            <div class="summary-line">
+                <span>Netto Warenwert (Tickets/Reise/Unterkunft):</span>
+                <span id="total-netto-display">0,00 €</span>
+            </div>
+            <div class="summary-line" style="color: var(--neon-blue);">
+                <span>Zuschläge & Gebühren (Netto):</span>
+                <span id="total-fees-display">0,00 €</span>
+            </div>
+            <div class="summary-line" style="color: #ccc; font-size: 0.9em;">
+                <span>19% Mehrwertsteuer (Brutto Gesamt):</span>
+                <span id="total-vat-display">0,00 €</span>
+            </div>
+            
+            <hr style="border: 1px dotted #333; margin: 10px 0;">
+
+            <div class="summary-line summary-total">
+                <span>GESAMTBRUTTO:</span>
+                <span id="total-brutto-display">0,00 €</span>
+            </div>
+        </div>
+
+        <h2>💳 Zahlungsmethode wählen</h2>
+        <ul class="payment-methods-list">
+            
+            <li class="payment-method-item" data-method="credit_card">
+                <label class="payment-method-label">
+                    <input type="radio" name="payment_method" value="credit_card" onchange="togglePaymentForm(this)">
+                    Kredit- oder Debitkarte (Visa, Mastercard, Amex)
+                </label>
+                <div class="payment-details-form" id="form_credit_card">
+                    <div class="card-logo-container">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Visa.svg/1200px-Visa.svg.png" alt="Visa">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" alt="Mastercard">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/American_Express_logo.svg/1200px-American_Express_logo.svg.png" alt="Amex">
+                    </div>
+                    
+                    <label for="card_number">Kartennummer</label>
+                    <input type="text" id="card_number" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required>
+                    
+                    <label for="card_name">Name des Karteninhabers</label>
+                    <input type="text" id="card_name" placeholder="Max Mustermann" required>
+                    
+                    <div class="card-group">
+                        <div>
+                            <label for="card_expiry">Ablaufdatum (MM/JJ)</label>
+                            <input type="text" id="card_expiry" placeholder="MM/YY" maxlength="5" required>
+                        </div>
+                        <div>
+                            <label for="card_cvv">CVV / CVC</label>
+                            <input type="text" id="card_cvv" placeholder="XXX" maxlength="4" required>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            
+            <li class="payment-method-item" data-method="paypal">
+                <label class="payment-method-label">
+                    <input type="radio" name="payment_method" value="paypal" onchange="togglePaymentForm(this)">
+                    PayPal
+                </label>
+                <div class="payment-details-form" id="form_paypal">
+                    <div class="paypal-hint">
+                        **Sofortige Weiterleitung:** Sie werden nach Klick auf "Kostenpflichtig buchen" zu PayPal weitergeleitet, um die Zahlung abzuschließen.
+                    </div>
+                </div>
+            </li>
+
+            <li class="payment-method-item" data-method="klarna">
+                <label class="payment-method-label">
+                    <input type="radio" name="payment_method" value="klarna" onchange="togglePaymentForm(this)">
+                    Klarna - Kauf auf Rechnung (Erst nach erfolgreicher Bonitätsprüfung)
+                </label>
+                <div class="payment-details-form" id="form_klarna">
+                    <p class="klarna-hint">Klarna führt eine Identitäts- und Bonitätsprüfung durch. Bitte geben Sie Ihre korrekten Daten an.</p>
+                    
+                    <label for="klarna_dob">Geburtsdatum (Für Identitätsprüfung)</label>
+                    <input type="date" id="klarna_dob" required>
+                    
+                    <label for="klarna_street">Straße und Hausnummer</label>
+                    <input type="text" id="klarna_street" placeholder="Musterstraße 1A" required>
+                    
+                    <div class="card-group">
+                        <div>
+                            <label for="klarna_zip">PLZ</label>
+                            <input type="text" id="klarna_zip" placeholder="12345" maxlength="5" required>
+                        </div>
+                        <div>
+                            <label for="klarna_city">Ort</label>
+                            <input type="text" id="klarna_city" placeholder="Musterstadt" required>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            
+            <li class="payment-method-item" data-method="klarna_sofort">
+                <label class="payment-method-label">
+                    <input type="radio" name="payment_method" value="klarna_sofort" onchange="togglePaymentForm(this)">
+                    Klarna Sofortüberweisung (Direktzahlung)
+                </label>
+                <div class="payment-details-form" id="form_klarna_sofort">
+                    <p style="color: #ccc; font-size: 0.9em;">
+                        Sie werden zum Login Ihrer Hausbank **über Klarna/Sofort** weitergeleitet, um die Zahlung mit Ihrer Kontonummer/PIN und einer TAN freizugeben. Die Bestätigung erfolgt sofort.
+                    </p>
+                </div>
+            </li>
+            
+            <li class="payment-method-item" data-method="bank_transfer_manual">
+                <label class="payment-method-label">
+                    <input type="radio" name="payment_method" value="bank_transfer_manual" onchange="togglePaymentForm(this)">
+                    Manuelle Vorkasse/Überweisung
+                </label>
+                <div class="payment-details-form" id="form_bank_transfer_manual">
+                    <div class="manual-transfer-info">
+                        <p>Ihre Buchung wird nach Absenden der Bestellung für 7 Tage reserviert. Sie erhalten unsere Kontodaten in der Bestellbestätigung per E-Mail.</p>
+                        <p>Bitte überweisen Sie den Gesamtbetrag von <strong><span id="manual-transfer-amount-display">0,00 €</span></strong> unter Angabe Ihrer **Bestellnummer**.</p>
+                    </div>
+                </div>
+            </li>
+        </ul>
+
+        <button class="continue-button" id="pay-button" onclick="processPayment()" disabled>
+            Bitte wählen Sie eine Zahlungsart
+        </button>
+        
+        <a href="travel.html" class="back-button">← Zurück zu Reise & Unterkunft</a>
+
+    </main>
+    
+    <div id="bank-auth-overlay" style="display: flex; justify-content: center; align-items: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; display: none;"></div>
+
+    <script src="banking_simulation.js"></script>
+    <script>
+        // --- PREIS KONSTANTEN ---
+        const VAT_RATE = 0.19;
+
+        // --- HILFSFUNKTIONEN ---
+        function formatCurrency(amount) {
+            return parseFloat(amount).toFixed(2).replace('.', ',') + ' €';
+        }
+        
+        /**
+         * Liest die Daten aus dem Session Storage und berechnet den finalen Gesamtbetrag.
+         */
+        function calculateFinalTotal() {
+            const ticketsData = sessionStorage.getItem('ticketsData');
+            const travelNetto = parseFloat(sessionStorage.getItem('travelNetto')) || 0;
+            const vvkFeeNetto = parseFloat(sessionStorage.getItem('vvkFeeNetto')) || 0;
+
+            if (!ticketsData) {
+                return 0;
+            }
+            
+            const ticketData = JSON.parse(ticketsData);
+            const totalNetPriceTickets = ticketData.totalNetPriceTickets;
+            const handlingFeeNetto = ticketData.handlingFeeNetto;
+            
+            const totalNetto = totalNetPriceTickets + travelNetto;
+            const totalFeesNetto = handlingFeeNetto + vvkFeeNetto;
+            
+            const totalTaxBaseNetto = totalNetto + totalFeesNetto;
+            const totalVAT = totalTaxBaseNetto * VAT_RATE;
+            const totalBrutto = totalTaxBaseNetto + totalVAT;
+
+            // Anzeige füllen
+            document.getElementById('total-netto-display').textContent = formatCurrency(totalNetto);
+            document.getElementById('total-fees-display').textContent = formatCurrency(totalFeesNetto);
+            document.getElementById('total-vat-display').textContent = formatCurrency(totalVAT);
+            document.getElementById('total-brutto-display').textContent = formatCurrency(totalBrutto);
+            document.getElementById('manual-transfer-amount-display').textContent = formatCurrency(totalBrutto);
+
+            // Detaillierte Übersicht (vereinfacht)
+            let summaryHTML = '';
+            summaryHTML += `<div class="summary-line"><span>Tickets (${ticketData.totalCount} Stk.)</span><span>${formatCurrency(totalNetPriceTickets + handlingFeeNetto)} zzgl. MwSt.</span></div>`;
+            if (travelNetto > 0) {
+                 summaryHTML += `<div class="summary-line"><span>Reise & Unterkunft</span><span>${formatCurrency(travelNetto + vvkFeeNetto)} zzgl. MwSt.</span></div>`;
+            }
+            document.getElementById('summary-details').innerHTML = summaryHTML;
+
+            return totalBrutto;
+        }
+        
+        /**
+         * Schaltet die Detail-Formulare für die gewählte Zahlungsmethode um.
+         */
+        function togglePaymentForm(radio) {
+            const method = radio.value;
+            
+            // 1. Alle Formulare ausblenden und Item-Klasse entfernen
+            document.querySelectorAll('.payment-details-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            document.querySelectorAll('.payment-method-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 2. Das gewählte Formular einblenden und Item-Klasse setzen
+            const selectedForm = document.getElementById(`form_${method}`);
+            if (selectedForm) {
+                selectedForm.style.display = 'block';
+                selectedForm.closest('.payment-method-item').classList.add('selected');
+            }
+            
+            // 3. Button aktivieren
+            document.getElementById('pay-button').disabled = false;
+            document.getElementById('pay-button').textContent = `Kostenpflichtig buchen (${formatCurrency(calculateFinalTotal())})`;
+            document.getElementById('pay-button').classList.remove('loading');
+        }
+        
+        /**
+         * Startet den Zahlungsprozess basierend auf der gewählten Methode.
+         */
+        function processPayment() {
+            const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
+            const totalAmountBrutto = calculateFinalTotal();
+            const payButton = document.getElementById('pay-button');
+            
+            if (!selectedMethod) {
+                alert("Bitte wählen Sie eine Zahlungsmethode aus.");
+                return;
+            }
+            
+            payButton.disabled = true;
+            payButton.classList.add('loading');
+
+
+            if (selectedMethod === 'klarna_sofort') {
+                
+                // 1. Klarna Sofort: Starte Bank-Authentifizierung
+                if (typeof openBankAuthModal !== 'function') {
+                    alert("FEHLER: Die Datei 'banking_simulation.js' wurde nicht gefunden oder geladen.");
+                    payButton.disabled = false;
+                    payButton.classList.remove('loading');
+                    return;
+                }
+                
+                // Erster Ladezustand: Redirect
+                payButton.textContent = "Weiterleitung zum Bank-Login (über Klarna Sofort)...";
+                
+                // Simuliere den Klarna Redirect-Effekt für 1 Sekunde
+                setTimeout(() => {
+                    // Zweiter Ladezustand: Warte auf Modal-Eingabe
+                    payButton.textContent = "Warte auf Bank-Authentifizierung...";
+                    
+                    openBankAuthModal(totalAmountBrutto).then(success => {
+                        if (success) {
+                            // Wenn die Bank-Authentifizierung erfolgreich war
+                            finalizeOrder(selectedMethod);
+                        } else {
+                            // Abbruch in der Bank-Authentifizierung
+                            alert("Die Zahlung per Klarna Sofort wurde abgebrochen oder ist fehlgeschlagen.");
+                            payButton.disabled = false;
+                            payButton.classList.remove('loading');
+                            payButton.textContent = `Kostenpflichtig buchen (${formatCurrency(totalAmountBrutto)})`;
+                        }
+                    });
+                }, 1000); 
+                
+            } else if (selectedMethod === 'paypal') {
+                // 2. PayPal: Simulierte, stufenweise Weiterleitung
+                payButton.textContent = "Weiterleitung zu PayPal wird vorbereitet...";
+                
+                // Stufe 1: Redirect
+                setTimeout(() => {
+                    payButton.textContent = "Bei PayPal anmelden und Zahlung bestätigen...";
+                    
+                    // Stufe 2: Warte auf Login/Confirmation time
+                    setTimeout(() => {
+                       // Erfolgreiche Rückkehr von PayPal
+                       finalizeOrder(selectedMethod);
+                    }, 3000); // 3 Sekunden für den PayPal-Vorgang
+                    
+                }, 1500); // 1.5 Sekunden für die Weiterleitung
+                
+
+            } else if (selectedMethod === 'klarna') {
+                 // 3. Klarna: Validierung und Bonitätsprüfung
+                 if (validateForm(selectedMethod)) {
+                     payButton.textContent = "Bonitätsprüfung wird durchgeführt...";
+                     setTimeout(() => {
+                        // Nach der Prüfung
+                        alert("Klarna Bonitätsprüfung erfolgreich! Kauf auf Rechnung genehmigt.");
+                        finalizeOrder(selectedMethod);
+                     }, 2000);
+                 } else {
+                     // Bei Formularfehler
+                     payButton.disabled = false;
+                     payButton.classList.remove('loading');
+                     payButton.textContent = `Kostenpflichtig buchen (${formatCurrency(totalAmountBrutto)})`;
+                 }
+                 
+            } else if (selectedMethod === 'credit_card') {
+                 // 4. Kreditkarte: Validierung und Zahlungsabwicklung
+                 if (validateForm(selectedMethod)) {
+                      payButton.textContent = "Zahlung wird verarbeitet (3D Secure)...";
+                      setTimeout(() => {
+                         finalizeOrder(selectedMethod);
+                      }, 2000);
+                 } else {
+                     // Bei Formularfehler
+                     payButton.disabled = false;
+                     payButton.classList.remove('loading');
+                     payButton.textContent = `Kostenpflichtig buchen (${formatCurrency(totalAmountBrutto)})`;
+                 }
+                 
+            } else if (selectedMethod === 'bank_transfer_manual') {
+                 // 5. Manuelle Überweisung
+                 finalizeOrder(selectedMethod);
+            }
+        }
+        
+        /**
+         * Führt eine vereinfachte Validierung für Kreditkarte und Klarna durch.
+         */
+        function validateForm(method) {
+            let isValid = true;
+            
+            if (method === 'credit_card') {
+                const number = document.getElementById('card_number').value.replace(/\s/g, '');
+                const name = document.getElementById('card_name').value.trim();
+                const expiry = document.getElementById('card_expiry').value.trim();
+                const cvv = document.getElementById('card_cvv').value.trim();
+
+                if (number.length < 15 || number.length > 16 || isNaN(number)) {
+                    alert("Kreditkartennummer ungültig (mind. 15-16 Ziffern).");
+                    isValid = false;
+                } else if (name.length < 5) {
+                    alert("Bitte geben Sie den vollständigen Namen des Karteninhabers an.");
+                    isValid = false;
+                } else if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+                    alert("Ablaufdatum ungültig (Format: MM/JJ).");
+                    isValid = false;
+                } else if (cvv.length < 3 || cvv.length > 4 || isNaN(cvv)) {
+                    alert("CVV/CVC ungültig (3 oder 4 Ziffern).");
+                    isValid = false;
+                }
+            } else if (method === 'klarna') {
+                 const dob = document.getElementById('klarna_dob').value;
+                 const street = document.getElementById('klarna_street').value.trim();
+                 const zip = document.getElementById('klarna_zip').value.trim();
+                 const city = document.getElementById('klarna_city').value.trim();
+                 
+                 // Simuliere Altersprüfung (muss mindestens 18 sein, also Geburtsdatum vor 2007)
+                 if (!dob || new Date(dob) > new Date('2007-01-01')) { 
+                     alert("Klarna-Prüfung fehlgeschlagen: Sie müssen mindestens 18 Jahre alt sein.");
+                     isValid = false;
+                 } else if (street.length < 5 || zip.length !== 5 || city.length < 3) {
+                     alert("Bitte geben Sie Ihre vollständige und korrekte Adresse an.");
+                     isValid = false;
+                 }
+            }
+            
+            return isValid;
+        }
+
+        /**
+         * Schließt den Bestellvorgang ab und leitet zur Bestätigungsseite weiter.
+         */
+        function finalizeOrder(method) {
+             // Speichere die finale Zahlungsmethode
+             sessionStorage.setItem('paymentMethod', method);
+             sessionStorage.setItem('finalBrutto', calculateFinalTotal());
+             
+             // Generiere eine zufällige Bestellnummer
+             const orderId = 'WL' + Math.floor(100000 + Math.random() * 900000);
+             sessionStorage.setItem('orderId', orderId);
+             
+             // Weiterleitung zur neuen Bestätigungsseite
+             window.location.href = 'confirmation.html';
+        }
+        
+        /**
+         * Bricht den gesamten Bestellvorgang ab und leitet zur Startseite zurück.
+         */
+        function exitToStartPage() {
+            if (confirm("Möchten Sie die Bestellung wirklich abbrechen? Alle ausgewählten Tickets und Extras werden gelöscht.")) {
+                sessionStorage.clear(); // Löscht alle gespeicherten Daten (Tickets, Reise, etc.)
+                window.location.href = 'tickets.html'; // Leitet zur Startseite/Ticketauswahl zurück
+            }
+        }
+
+        // --- INITIALISIERUNG ---
+        document.addEventListener('DOMContentLoaded', () => {
+             const total = calculateFinalTotal();
+             
+             if (total === 0) {
+                 alert("Ihre Bestellung ist leer oder fehlerhaft. Sie werden zur Ticketauswahl zurückgeleitet.");
+                 window.location.href = 'tickets.html';
+                 return;
+             }
+             
+             // Initialen Button-Status setzen (disabled, bis Methode gewählt)
+             document.getElementById('pay-button').textContent = 'Bitte wählen Sie eine Zahlungsart';
+             document.getElementById('pay-button').disabled = true;
+        });
+
+    </script>
+</body>
+</html>

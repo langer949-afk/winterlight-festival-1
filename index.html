@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Startseite</title>
+    <style>
+        /* Allgemeine Neon-Einstellungen */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+        }
+
+        /* Basis-Layout */
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column; /* Für Header, Main, Footer */
+        }
+        
+        /* HEADER / NAVIGATION */
+        header {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px solid var(--neon-pink);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        header .logo {
+            font-size: 1.8em;
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .nav-button {
+            background: none;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 15px;
+            text-decoration: none;
+            margin-left: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s, color 0.3s;
+        }
+        .nav-button:hover {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+        .nav-button.active {
+             background: var(--neon-pink);
+             border-color: var(--neon-pink);
+             color: var(--bg-dark);
+        }
+        
+        /* HAUPTINHALT */
+        .neon-box-shadow {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 50px;
+            border: 5px solid var(--neon-pink);
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 40px var(--neon-pink), 0 0 10px var(--neon-pink) inset;
+            border-radius: 20px;
+            flex-grow: 1; /* Nimmt den verbleibenden Platz ein */
+        }
+        
+        h1.neon-text {
+            color: var(--neon-blue);
+            text-shadow: 0 0 15px var(--neon-blue);
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.2em;
+            color: rgba(240, 248, 255, 0.9);
+        }
+
+        /* Countdown Sektion */
+        .countdown-section {
+            background-color: rgba(0, 240, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border: 2px solid var(--neon-blue);
+        }
+        .countdown-title {
+            color: var(--neon-pink);
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+        #countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .time-unit {
+            font-size: 3.5em;
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-shadow: 0 0 8px var(--neon-blue);
+            line-height: 1.1;
+        }
+        .time-label {
+            display: block;
+            font-size: 0.5em;
+            color: var(--text-light);
+            margin-top: -10px;
+        }
+
+        /* Ticket Button */
+        .ticket-button {
+            display: inline-block;
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 30px;
+            text-decoration: none;
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .ticket-button:hover {
+            background-color: #ff33cc;
+            box-shadow: 0 0 20px #ff33cc;
+        }
+        
+        /* COPYRIGHT (NEU) */
+        .copyright-bar {
+            background-color: var(--bg-dark);
+            color: #999;
+            padding: 10px 0;
+            font-size: 0.8em;
+            margin-top: 20px; /* Abstand über Marquee */
+        }
+
+        /* LAUFBAND / MARQUEE */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            padding: 5px 0;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        .marquee-content {
+            display: inline-block;
+            padding-left: 100%;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-top: 2px solid var(--neon-blue);
+            padding: 15px 20px;
+            margin-top: auto; /* Sorgt dafür, dass der Footer am Ende bleibt */
+        }
+        footer a {
+            color: var(--neon-blue);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 0.9em;
+            transition: color 0.3s;
+        }
+        footer a:hover {
+            color: var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="index.html" class="logo">WINTERLIGHT FESTIVAL</a>
+        <nav>
+            <a href="index.html" class="nav-button active">Home</a>
+            <a href="tickets.html" class="nav-button">Tickets</a>
+            <a href="lineup.html" class="nav-button">Lineup</a>
+            <a href="shop.html" class="nav-button">Shop</a>
+            <a href="gallery.html" class="nav-button">Gallery</a>
+			<a href="press.html" class="nav-button" style="border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);">
+            PRESSE / NEWS</a>
+        </nav>
+    </header>
+
+    <main class="neon-box-shadow">
+        <h1 class="neon-text">Winterlight Festival 2025</h1>
+        <p>Erlebe die größte elektronische Tanzveranstaltung zum Jahresende.</p>
+        <p style="font-size: 1.5em; margin-top: 20px;">
+            **24. - 26. Dezember 2025**
+        </p>
+
+        <section class="countdown-section">
+            <p class="countdown-title">Bis zum Festival-Start sind es nur noch:</p>
+            <div id="countdown-timer">
+                <div class="days time-unit"><span id="days">00</span><span class="time-label">Tage</span></div>
+                <div class="hours time-unit"><span id="hours">00</span><span class="time-label">Stunden</span></div>
+                <div class="minutes time-unit"><span id="minutes">00</span><span class="time-label">Minuten</span></div>
+                <div class="seconds time-unit"><span id="seconds">00</span><span class="time-label">Sekunden</span></div>
+            </div>
+        </section>
+        
+        <a href="tickets.html" class="ticket-button">
+            JETZT TICKETS SICHERN 🎟️
+        </a>
+    </main>
+
+    <div class="copyright-bar">
+        © 2025 Winterlight Festival. Alle Rechte vorbehalten.
+    </div>
+
+    <div class="marquee-container">
+        <marquee behavior="scroll" direction="left" scrollamount="10" class="marquee-content">
+            ✦ ONE SOUND ONE FAMILY WE ARE ONE ✦ ONE SOUND ONE FAMILY WE ARE ONE ✦ ONE SOUND ONE FAMILY WE ARE ONE ✦
+        </marquee>
+    </div>
+
+    <footer>
+        <a href="agb.html">AGB</a>
+        |
+        <a href="legal.html">Impressum</a>
+        |
+        <a href="datenschutz.html">Datenschutz</a>
+    </footer>
+
+    <script>
+        // ----------------------------------------------------------------------
+        // COUNTDOWN LOGIK (KORRIGIERT FÜR 24.12.2025, 00:00:00 UHR)
+        // ----------------------------------------------------------------------
+        
+        const targetDate = new Date('2025-12-24T00:00:00').getTime(); 
+        
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").textContent = String(Math.max(0, days)).padStart(2, '0');
+            document.getElementById("hours").textContent = String(Math.max(0, hours)).padStart(2, '0');
+            document.getElementById("minutes").textContent = String(Math.max(0, minutes)).padStart(2, '0');
+            document.getElementById("seconds").textContent = String(Math.max(0, seconds)).padStart(2, '0');
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                document.querySelector('.countdown-title').textContent = "Das Festival läuft!";
+                document.getElementById("countdown-timer").innerHTML = '<div class="time-unit" style="font-size: 2.5em; color: red;">Wir sehen uns auf der Tanzfläche!</div>';
+            }
+        }
+
+        updateCountdown();
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        
+    </script>
+</body>
+</html>

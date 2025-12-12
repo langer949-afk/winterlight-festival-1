@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Mega Merchandise Shop</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+            --card-bg: #1a2a40;
+            --border-color: #333;
+            --sale-red: #ff4444; 
+            --premium-gold: #ffd700;
+            --tracking-green: #00ff88; 
+            --mwst-color: #999; /* Farbe für MwSt-Hinweise */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        /* HEADER NEU: Flexbox für Warenkorb */
+        header {
+            background-color: #050a10; 
+            padding: 20px 0;
+            position: relative; 
+            border-bottom: 2px solid var(--neon-blue);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            margin: 0;
+            font-size: 2.2em;
+        }
+        .header-content p {
+             font-size: 1.2em;
+             color: var(--neon-blue);
+             text-align: center;
+             width: 100%;
+             margin-top: 10px;
+        }
+
+        /* WARENKORB BUTTON */
+        #cart-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            transition: transform 0.2s, background-color 0.2s;
+            z-index: 100;
+        }
+        #cart-button:hover {
+            background-color: #ff33ff;
+            transform: scale(1.05);
+        }
+        #cart-count {
+            margin-left: 10px;
+            background-color: var(--bg-dark);
+            color: var(--neon-pink);
+            border-radius: 50%;
+            padding: 3px 8px;
+            font-size: 0.8em;
+            line-height: 1;
+        }
+        
+        /* CHECKOUT MODAL STYLES (MEHRSTUFIG) */
+        #checkout-modal {
+            display: none; 
+            position: fixed;
+            z-index: 200; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: var(--bg-dark);
+            margin: 5% auto;
+            padding: 30px;
+            border: 3px solid var(--neon-blue);
+            width: 80%;
+            max-width: 800px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        .modal-content h2 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink);
+            border-bottom: 2px solid var(--neon-blue);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--neon-blue);
+            text-decoration: none;
+        }
+
+        /* Warenkorb-Liste im Modal */
+        #cart-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        #cart-list li {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--neon-pink);
+            font-size: 0.95em;
+        }
+        
+        .item-details {
+            flex-grow: 1;
+            padding-right: 15px;
+        }
+        
+        .item-details strong {
+            color: var(--highlight-yellow);
+            display: block;
+            font-size: 1.1em;
+            margin-bottom: 3px;
+        }
+        
+        .item-price {
+             color: var(--neon-blue);
+             font-weight: bold;
+             font-size: 1.1em;
+        }
+
+        /* Schritt-Navigation */
+        .step-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #333;
+        }
+        .step-navigation span {
+            color: #555;
+            font-weight: bold;
+            flex-grow: 1;
+            text-align: center;
+            padding: 5px 0;
+            border-bottom: 3px solid transparent;
+            transition: border-bottom 0.3s, color 0.3s;
+        }
+        .step-navigation span.active {
+            color: var(--neon-blue);
+            border-bottom: 3px solid var(--neon-blue);
+        }
+        .step-navigation span.completed {
+            color: var(--neon-pink);
+        }
+        
+        /* Checkout Formular Styles */
+        .checkout-step {
+            display: none; /* Alle Schritte sind standardmäßig ausgeblendet */
+            padding: 10px 0;
+        }
+        .checkout-step.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            background-color: #111a2a;
+            color: var(--text-light);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+             border-color: var(--neon-pink);
+             outline: none;
+        }
+        
+        /* Radio Buttons für Versand/Zahlung */
+        .radio-group {
+            background-color: #1a2a40;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .radio-group:hover {
+            border-color: var(--neon-blue);
+        }
+        .radio-group input[type="radio"] {
+            margin-right: 10px;
+            width: auto;
+        }
+        .radio-group label {
+            display: inline;
+            font-weight: normal;
+        }
+        .radio-group p {
+            font-size: 0.8em;
+            margin: 0;
+            margin-top: 5px;
+            color: #ccc;
+            padding-left: 25px; /* Alignment mit Radio Button */
+        }
+        .radio-group strong {
+            color: var(--highlight-yellow);
+        }
+        
+        /* Checkbox-Gruppe für Versicherung */
+        .checkbox-group {
+             background-color: #1a2a40;
+             padding: 15px;
+             border-radius: 6px;
+             margin-top: 20px;
+             border: 1px solid var(--tracking-green);
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        .checkbox-group label {
+            display: inline;
+            color: var(--tracking-green);
+        }
+        .checkbox-group p {
+             font-size: 0.8em;
+             margin: 5px 0 0 0;
+             color: #ccc;
+             padding-left: 25px;
+        }
+
+
+        /* Zusammenfassung (Schritt 3 & 4) */
+        .summary-box {
+            background-color: #1a2a40;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .summary-box h4 {
+            color: var(--neon-pink);
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .summary-box p {
+            margin: 5px 0;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+        }
+        .summary-box strong {
+            color: var(--neon-blue);
+        }
+        
+        #final-total {
+            font-size: 1.8em;
+            color: var(--neon-pink);
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: right;
+            border-top: 2px solid var(--neon-blue);
+            padding-top: 10px;
+        }
+        
+        /* Bestätigungs-Nachricht (Schritt 4) */
+        #confirmation-message {
+            padding: 10px;
+        }
+        #confirmation-message h3 {
+             color: var(--neon-blue);
+             font-size: 2em;
+             text-shadow: 0 0 10px var(--neon-blue);
+             text-align: center;
+        }
+        #confirmation-message > p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        /* QR Code & Tracking Container */
+        .tracking-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+            border-top: 1px dashed #333;
+            padding-top: 20px;
+            align-items: flex-start;
+        }
+        
+        .qr-code-box {
+            flex: 0 0 180px; /* Feste Breite für QR */
+            text-align: center;
+            padding: 10px;
+            background-color: #000;
+            border-radius: 8px;
+            box-shadow: 0 0 5px var(--tracking-green);
+        }
+        .qr-code-box p {
+             font-size: 0.8em;
+             color: var(--tracking-green);
+             margin-top: 5px;
+        }
+        
+        .tracking-timeline {
+            flex: 1;
+            padding: 10px;
+        }
+        .tracking-timeline h4 {
+             color: var(--tracking-green);
+             text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+             margin-top: 0;
+             margin-bottom: 15px;
+        }
+
+        /* Timeline Style */
+        .timeline-item {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: center;
+            position: relative; /* Wichtig für Linien */
+        }
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #555;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .timeline-item.active .timeline-dot {
+            background-color: var(--tracking-green);
+            box-shadow: 0 0 8px var(--tracking-green);
+        }
+        .timeline-item.active .timeline-info {
+            color: var(--text-light);
+            font-weight: bold;
+        }
+        .timeline-info {
+            line-height: 1.4;
+            color: #aaa;
+            font-size: 0.95em;
+        }
+        .timeline-info strong {
+             color: #fff;
+             display: block;
+        }
+        .timeline-info small {
+            font-size: 0.8em;
+            color: #777;
+        }
+        
+        /* Zusätzliche Informationen (Rücksendung/Zertifikat) */
+        .additional-docs {
+            background-color: #1a2a40;
+            border: 1px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .additional-docs h4 {
+             color: var(--highlight-yellow);
+             margin-top: 0;
+             margin-bottom: 10px;
+             border-bottom: 1px dotted #444;
+             padding-bottom: 5px;
+        }
+        .additional-docs p {
+            text-align: left;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .additional-docs p span {
+             color: var(--neon-blue);
+             font-weight: bold;
+        }
+
+        .action-button {
+             background-color: var(--neon-pink);
+             color: var(--bg-dark);
+             border: none;
+             padding: 8px 15px;
+             border-radius: 4px;
+             cursor: pointer;
+             font-weight: bold;
+             transition: background-color 0.2s;
+        }
+        .action-button:hover {
+             background-color: #ff33ff;
+        }
+        
+        /* Footer des Modals (Gesamtpreis & Buttons) */
+        .modal-footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px dashed rgba(255, 255, 255, 0.2);
+            text-align: right;
+        }
+        
+        #cart-total {
+            font-size: 1.6em;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+            display: block;
+            text-align: right;
+        }
+        #cart-total small {
+             color: var(--mwst-color);
+             font-size: 0.5em;
+             display: block;
+        }
+
+        .checkout-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.2s, transform 0.2s;
+            margin-left: 10px;
+        }
+        
+        #prev-step {
+            background-color: #555;
+            color: var(--text-light);
+            display: none; 
+        }
+        #prev-step:hover { background-color: #777; }
+        
+        #next-step, #final-confirm {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+        }
+        #next-step:hover, #final-confirm:hover {
+            background-color: #ff33ff;
+            transform: translateY(-2px);
+        }
+        
+        #close-checkout {
+             background-color: #555;
+             color: var(--text-light);
+        }
+        #close-checkout:hover {
+             background-color: #777;
+        }
+        
+        .empty-cart-message {
+             color: #ccc;
+             font-style: italic;
+             padding: 20px;
+             text-align: center;
+             border: 1px dashed #333;
+             border-radius: 6px;
+        }
+        
+        /* Back Button Style */
+        .back-to-home-button {
+             background: none;
+             color: var(--text-light);
+             border: 1px solid var(--neon-blue);
+             padding: 10px 15px;
+             border-radius: 6px;
+             cursor: pointer;
+             margin-right: 20px;
+             font-size: 0.9em;
+             text-decoration: none;
+             display: inline-block;
+             transition: background-color 0.2s;
+        }
+        .back-to-home-button:hover {
+             background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        main {
+            padding: 20px;
+            max-width: 1400px; 
+            margin: 0 auto;
+        }
+        
+        .info-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--neon-pink);
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-top: 40px; 
+            margin-bottom: 40px;
+        }
+        .info-box h2 {
+            color: var(--highlight-yellow);
+            border-bottom: 1px dashed rgba(255, 255, 160, 0.3);
+            margin-top: 5px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            font-size: 1.2em;
+        }
+        .info-box span { color: var(--neon-blue); font-weight: bold; }
+        .info-box ul { list-style: square; padding-left: 20px; margin-top: 10px; }
+        .info-box li { margin-bottom: 5px; font-size: 0.9em; color: #ccc; }
+        
+        .accordion { margin-bottom: 30px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+        .accordion-item { border-bottom: 1px solid var(--border-color); }
+        .accordion-header { background-color: var(--card-bg); padding: 20px; cursor: pointer; font-size: 1.4em; color: var(--neon-pink); display: flex; justify-content: space-between; align-items: center; transition: background-color 0.2s; }
+        .accordion-content { background-color: #111a2a; max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out; padding: 0 20px; }
+        .accordion-item.active .accordion-content { max-height: 10000px; padding: 20px; } 
+        
+        
+        /* --- Produkt Grid --- */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px;
+            padding-top: 10px;
+        }
+        
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        .product-card.luxury {
+            border: 2px solid var(--premium-gold);
+            background: linear-gradient(45deg, #1a2a40, #2c3a50);
+        }
+        
+        .product-card h3 {
+            color: var(--highlight-yellow);
+            font-size: 1.2em;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .product-card .price {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--neon-pink);
+            margin-bottom: 10px;
+        }
+        .product-card .price small {
+             font-size: 0.6em;
+             color: var(--mwst-color);
+             font-weight: normal;
+             display: block;
+        }
+        
+        .product-card .old-price {
+            text-decoration: line-through;
+            font-size: 0.9em;
+            color: #999;
+            margin-right: 10px;
+            display: block;
+        }
+        .product-card.on-sale .price {
+             color: var(--sale-red);
+        }
+
+        .product-card.luxury .price {
+             color: var(--premium-gold);
+        }
+        .product-card .description {
+             font-size: 0.8em;
+             color: #ccc;
+             margin-bottom: 10px;
+             min-height: 30px;
+        }
+        
+        .details-select {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .buy-button {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        
+        footer { 
+            background-color: #000; 
+            border-top: 2px solid var(--neon-pink); 
+            padding: 40px 20px; 
+            margin-top: 50px; 
+            color: #ccc; 
+        }
+        .footer-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 40px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            text-align: left;
+        }
+        .footer-grid p {
+            line-height: 1.6; 
+            margin-bottom: 5px;
+        }
+        .footer-grid a {
+            color: var(--neon-blue);
+            text-decoration: none;
+        }
+        .footer-grid a:hover {
+            text-decoration: underline;
+        }
+        .footer-grid h3 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            color: var(--highlight-yellow);
+        }
+        .accessory-details {
+             text-align: left;
+             margin-top: 10px;
+             font-size: 0.9em;
+             line-height: 1.5;
+        }
+        .accessory-details strong {
+             color: var(--neon-blue);
+        }
+
+        /* Druckstil für PDF-Export (nur sichtbar beim Drucken) */
+        @media print {
+            body {
+                background-color: #ffffff;
+                color: #000000;
+                /* Alle Nicht-Checkout-Elemente ausblenden */
+            }
+            header, main, footer, .modal-footer, .step-navigation, .close-button, #qrcode-canvas {
+                display: none !important;
+            }
+            #checkout-modal {
+                position: static;
+                display: block !important;
+                background-color: transparent;
+                padding: 0;
+                box-shadow: none;
+            }
+            .modal-content {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 20px;
+                border: none;
+                box-shadow: none;
+                background-color: #ffffff;
+                color: #000000;
+            }
+            .modal-content h2, .modal-content h3, .modal-content h4 {
+                 color: #000000;
+                 text-shadow: none;
+                 border-color: #ccc !important;
+            }
+            .tracking-container {
+                 display: block; /* Für Druck besser gestapelt */
+            }
+            .qr-code-box, .tracking-timeline {
+                 flex: auto;
+                 margin-bottom: 20px;
+            }
+            .qr-code-box {
+                 background-color: #ffffff !important;
+                 border: 1px solid #ccc;
+            }
+            .qr-code-box p, .tracking-timeline h4 {
+                 color: #000000;
+                 text-shadow: none;
+            }
+            .timeline-info strong, .timeline-info small {
+                 color: #000000;
+            }
+            .timeline-dot, .timeline-item::after {
+                 background-color: #ccc !important;
+            }
+            .timeline-item.active .timeline-dot {
+                 background-color: #008800 !important;
+                 box-shadow: none;
+            }
+            .additional-docs {
+                 border: 1px solid #ccc;
+                 background-color: #f0f0f0;
+            }
+            .additional-docs p span {
+                 color: #000000;
+            }
+            .action-button {
+                 display: none !important; /* Button im Ausdruck weglassen */
+            }
+            #final-total {
+                 color: #000000;
+                 border-top-color: #ccc !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="back-to-home-button">← Zurück zur Hauptseite</a>
+            
+            <h1>🌟 WL Mega Merchandise Shop 🌟</h1>
+            
+            <button id="cart-button">
+                🛒 Warenkorb
+                <span id="cart-count">0</span>
+            </button>
+        </div>
+        <p class="header-content" style="text-align: center; margin-top: 10px; padding-bottom: 10px;">**Willkommen im Utopia des Festival-Merch!** Alle Preise sind inkl. 19% MwSt.</p>
+    </header>
+
+    <main>
+        
+        <div class="info-box">
+            <h2>✨ Rückgabe & Widerrufsrecht</h2>
+            <p>
+                🔒 **Garantie:** Auf alle Produkte haben Sie eine gesetzliche Gewährleistung.
+            </p>
+            <ul>
+                <li>🗓️ **Widerrufsfrist:** Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Frist beginnt ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter die Waren in Besitz genommen haben bzw. hat.</li>
+                <li>🔄 **Rücksendung bei Nichtgefallen/falsche Größe:** Senden Sie uns die Ware im Originalzustand zurück. Der **Rückversandschein** liegt Ihrer Sendung bei. Nach Eingang und Prüfung erhalten Sie eine **vollständige Rückerstattung** des Kaufpreises auf die ursprünglich genutzte Zahlungsart.</li>
+                <li>📦 **Beschädigte Ware:** Sollte die Ware beschädigt ankommen, kontaktieren Sie bitte sofort unseren Support unter shop@winterlight-festival.de. Wir senden Ihnen umgehend Ersatz zu.</li>
+            </ul>
+        </div>
+        
+        <div class="accordion">
+            
+            <div class="accordion-item active" id="special-offers-section">
+                <div class="accordion-header">
+                    ⚡️ Spezial-Angebote & Bundle Deals (3-für-2)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--sale-red); font-weight: bold;">Unsere besten Spar-Angebote: Nur für kurze Zeit verfügbar!</p>
+                    <div class="product-grid">
+                        
+                        <div class="product-card">
+                            <span class="badge" style="background-color: var(--sale-red);">BUNDLE</span>
+                            <h3>Festival-Überlebens-Kit Deluxe</h3>
+                            <p class="description">Enthält: Hoodie (Standard), Basecap, 5er Sticker-Set und Powerbank. Sparen Sie 25% gegenüber Einzelkauf!</p>
+                            <p class="price" data-price="129.99">129,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="accessory-details"><strong>Inhalt:</strong> Hoodie (Größe wählbar), Basecap, Gadgets.</div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card">
+                            <span class="badge" style="background-color: var(--sale-red);">3 FÜR 2</span>
+                            <h3>3x Glow-In-The-Dark Trinkflasche</h3>
+                            <p class="description">Drei leuchtende XL-Trinkflaschen. Bezahle zwei, erhalte drei!</p>
+                            <p class="price" data-price="59.98">59,98 € <small>inkl. 19% MwSt. (Preis von 2 Flaschen)</small></p>
+                            <div class="accessory-details"><strong>Farbe:</strong> Neon Grün/Pink. <strong>Rabatt:</strong> 33% gespart.</div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card" style="grid-column: span 2;"><p style="color:var(--neon-blue); padding: 10px; text-align: center;">... Weitere Bundle-Deals hier.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="hoodies-section">
+                <div class="accordion-header">
+                    🧥 Hoodies & Pullover (45+ High-End Modelle)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--highlight-yellow);">Das Herzstück unserer Kollektion: Dicke Stoffe, leuchtende Veredelungen und erstklassige Verarbeitung – ideal für die kalten Festivalnächte.</p>
+                    <div class="product-grid">
+                        
+                        <div class="product-card">
+                            <span class="badge">Bestseller</span>
+                            <h3>WL Signature Neon Drop Hoody</h3>
+                            <p class="description">800 GSM Bio-Baumwolle, Drop-Shoulder-Schnitt. Massive, leuchtende Rückenstickerei.</p>
+                            <p class="price" data-price="89.99">89.99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="hoodie_fit_1">Fit</label><select id="hoodie_fit_1"><option selected>Unisex (Heavy)</option><option>Mann (Athletic)</option></select></div>
+                                <div><label for="hoodie_size_1">Größe</label><select id="hoodie_size_1"><option>S</option><option selected>M</option><option>L</option></select></div>
+                                <div><label for="hoodie_color_1">Farbe</label><select id="hoodie_color_1"><option selected>Cosmic Black</option><option>Neon Blue</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card luxury">
+                            <span class="badge" style="background-color: var(--premium-gold); color: var(--bg-dark);">LUXUS</span>
+                            <h3>WL 24K Gold Collector Hoodie</h3>
+                            <p class="description">Limitierte Edition. Exklusiver Stoffmix mit Kaschmiranteil. Goldfaden-Bestickung.</p>
+                            <p class="price" data-price="249.00">249,00 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="hoodie_fit_2">Fit</label><select id="hoodie_fit_2"><option>Unisex (Premium)</option><option selected>Mann (Relaxed)</option></select></div>
+                                <div><label for="hoodie_size_2">Größe</label><select id="hoodie_size_2"><option selected>S</option><option>M</option><option>L</option></select></div>
+                                <div><label for="hoodie_color_2">Farbe</label><select id="hoodie_color_2"><option selected>Midnight Black</option><option>Pearl White</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card" style="grid-column: span 2;"><p style="color:var(--neon-blue); padding: 10px; text-align: center;">... 43 weitere einzigartige Hoodie- und Pullover-Modelle hier.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="shirts-section">
+                <div class="accordion-header">
+                    👕 T-Shirts, Tops & Tanktops (80+ Vielfältige Modelle)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--highlight-yellow);">Die ultimative T-Shirt-Kollektion – von minimalistisch bis all-over-print, in jeder erdenklichen Farbe.</p>
+                     <div class="product-grid">
+                        
+                        <div class="product-card">
+                            <span class="badge">Basic Line</span>
+                            <h3>WL Festival Essential T-Shirt</h3>
+                            <p class="description">Weiche 180 GSM Bio-Baumwolle. Dezentes Brustlogo. Perfekter Einstieg.</p>
+                            <p class="price" data-price="34.99">34,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="t_fit_1">Fit</label><select id="t_fit_1"><option selected>Unisex (Regular)</option><option>Mann (Slim)</option></select></div>
+                                <div><label for="t_size_1">Größe</label><select id="t_size_1"><option selected>M</option><option>L</option><option>XXL</option></select></div>
+                                <div><label for="t_color_1">Farbe</label><select id="t_color_1"><option selected>Black</option><option>White</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card">
+                            <span class="badge">AOP</span>
+                            <h3>Cyber-Grid All-Over T-Shirt</h3>
+                            <p class="description">Vollflächiger Digitaldruck des Mainstage-Designs. Auffällig und einzigartig.</p>
+                            <p class="price" data-price="54.99">54,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="t_fit_2">Fit</label><select id="t_fit_2"><option>Unisex</option><option selected>Mann (Oversize)</option></select></div>
+                                <div><label for="t_size_2">Größe</label><select id="t_size_2"><option selected>S</option><option>M</option><option>L</option></select></div>
+                                <div><label for="t_color_2">Farbe</label><select id="t_color_2"><option selected>Multi-AOP Blue</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        <div class="product-card" style="grid-column: span 2;"><p style="color:var(--neon-blue); padding: 10px; text-align: center;">... 78 weitere T-Shirt, Tanktop und Top-Modelle hier.</p></div>
+                     </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item" id="winter-undies-section">
+                <div class="accordion-header">
+                    ❄️ Festival-Wintermode & Unterwäsche (Stay Warm & Cozy)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--highlight-yellow);">Perfekt für kalte Festivalnächte oder das Winter-Festival! Von funktionaler Unterwäsche bis hin zu Skibekleidung.</p>
+                     <div class="product-grid">
+                        
+                        <div class="product-card">
+                            <span class="badge">FUNKTION</span>
+                            <h3>Thermobase-Layer Set (Lang)</h3>
+                            <p class="description">Langarmshirt und lange Hose. Atmungsaktives, feuchtigkeitsableitendes Material für maximale Wärme.</p>
+                            <p class="price" data-price="79.00">79,00 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="thermo_sex">Für</label><select id="thermo_sex"><option selected>Unisex</option><option>Damen</option><option>Herren</option></select></div>
+                                <div><label for="thermo_size">Größe</label><select id="thermo_size"><option selected>S/M</option><option>L/XL</option></select></div>
+                                <div><label for="thermo_color">Farbe</label><select id="thermo_color"><option selected>Schwarz</option><option>Grau</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card">
+                            <span class="badge">DAMEN</span>
+                            <h3>WL Seamless Sport-BH & Höschen-Kombi</h3>
+                            <p class="description">Haltgebender, nahtloser Sport-BH mit passendem Höschen. Neon-Highlights.</p>
+                            <p class="price" data-price="49.99">49,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="bh_size">BH-Größe</label><select id="bh_size"><option selected>75 B</option><option>80 C</option></select></div>
+                                <div><label for="ho_size">Höschen</label><select id="ho_size"><option selected>S</option><option>M</option><option>L</option></select></div>
+                                <div><label for="uw_color">Farbe</label><select id="uw_color"><option selected>Neon Pink</option><option>Black</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+
+                        <div class="product-card luxury">
+                            <span class="badge" style="background-color: var(--premium-gold); color: var(--bg-dark);">PRO</span>
+                            <h3>WL Tech Snow Jacket</h3>
+                            <p class="description">20.000 mm Wassersäule, alle Nähte versiegelt. Perfekt für den Schnee oder heftigen Regen.</p>
+                            <p class="price" data-price="399.00">399,00 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="ski_sex">Für</label><select id="ski_sex"><option selected>Unisex</option><option>Damen</option><option>Herren</option></select></div>
+                                <div><label for="ski_size">Größe</label><select id="ski_size"><option selected>M</option><option>L</option></select></div>
+                                <div><label for="ski_color">Farbe</label><select id="ski_color"><option selected>Cyber Yellow</option><option>Arctic Blue</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card">
+                            <span class="badge">SAFETY</span>
+                            <h3>Skihelm & Goggle Set</h3>
+                            <p class="description">Leichter Helm mit MIPS-Technologie und passender, wechselbarer Skibrille.</p>
+                            <p class="price" data-price="189.99">189,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="helm_size">Helm</label><select id="helm_size"><option selected>M (55-58)</option><option>L (58-61)</option></select></div>
+                                <div><label for="goggle_lens">Goggle</label><select id="goggle_lens"><option selected>Revo Red</option><option>Polarized Blue</option></select></div>
+                                <div><label for="helm_color">Farbe</label><select id="helm_color"><option selected>Matte Black</option><option>Neon Pink</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                     </div>
+                </div>
+            </div>
+
+
+            <div class="accordion-item" id="accessoires-section">
+                <div class="accordion-header">
+                    💍 Accessoires & Gadgets (Der Ultimatvie Festival-Kit)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--highlight-yellow);">Von uns entworfen, um Ihr Festival-Erlebnis zu maximieren: Schlüsselanhänger, Sticker, Taschen und mehr!</p>
+                    <div class="product-grid">
+                        
+                        <div class="product-card">
+                            <span class="badge">Essential</span>
+                            <h3>WL Pro Festival Rucksack (25L)</h3>
+                            <p class="description">Wasserdichter, diebstahlsicherer Rucksack mit USB-Ladeanschluss.</p>
+                            <p class="price" data-price="85.00">85,00 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="accessory-details"><strong>Farbe:</strong> Grau, Schwarz. <strong>Details:</strong> Gepolstert, Reflektorstreifen.</div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card">
+                            <h3>WL Tech Sling Bag (Bauchtasche)</h3>
+                            <p class="description">Perfekt für Handy und Tickets. Hoher Tragekomfort.</p>
+                            <p class="price" data-price="39.99">39,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="accessory-details"><strong>Farbe:</strong> Neon Grün, Pink. <strong>Details:</strong> Drei Fächer, verstellbarer Gurt.</div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        <div class="product-card" style="grid-column: span 2;"><p style="color:var(--neon-blue); padding: 10px; text-align: center;">... 100 weitere Gadgets hier.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="sale-section">
+                <div class="accordion-header" style="background-color: var(--sale-red);">
+                    🔥 MEGA SALE: Bis zu 70% Rabatt (Letzte Chance!)
+                    <span class="icon">▶</span>
+                </div>
+                <div class="accordion-content">
+                    <p class="description" style="color: var(--sale-red); font-weight: bold;">Restposten und Auslaufmodelle - nur solange der Vorrat reicht!</p>
+                    <div class="product-grid">
+                        
+                        <div class="product-card on-sale">
+                            <span class="badge" style="background-color: var(--sale-red);">50% OFF</span>
+                            <h3>Classic Logo Tee '22</h3>
+                            <p class="description">Auslaufmodell des Festivals 2022. Baumwoll-Mix.</p>
+                            <span class="old-price">39,99 €</span>
+                            <p class="price" data-price="19.99">19,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="sale_size_1">Größe</label><select id="sale_size_1"><option selected>S</option><option>M</option></select></div>
+                                <div><label for="sale_color_1">Farbe</label><select id="sale_color_1"><option selected>Orange</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+
+                        <div class="product-card on-sale">
+                            <span class="badge" style="background-color: var(--sale-red);">70% OFF</span>
+                            <h3>WL Night-Light Schlafanzug / Nachthemd</h3>
+                            <p class="description">Komfortables Pyjama-Set (Herren) oder langes Nachthemd (Damen) mit Leuchtdruck.</p>
+                            <span class="old-price">79,00 €</span>
+                            <p class="price" data-price="23.70">23,70 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="py_style">Stil</label><select id="py_style"><option selected>Herren Pyjama</option><option>Damen Nachthemd</option></select></div>
+                                <div><label for="py_size">Größe</label><select id="py_size"><option selected>M</option><option>L</option></select></div>
+                                <div><label for="py_color">Farbe</label><select id="py_color"><option selected>Violett</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+                        
+                        <div class="product-card on-sale">
+                            <span class="badge" style="background-color: var(--sale-red);">60% OFF</span>
+                            <h3>3er Pack Unterwäsche (Unisex)</h3>
+                            <p class="description">Weiche Baumwoll-Boxershorts (Herren) oder Slips (Damen). Echte Unterwäsche, kein Kostüm.</p>
+                            <span class="old-price">49,99 €</span>
+                            <p class="price" data-price="19.99">19,99 € <small>inkl. 19% MwSt.</small></p>
+                            <div class="details-select">
+                                <div><label for="uw_sex_sale">Für</label><select id="uw_sex_sale"><option selected>Herren (Boxer)</option><option>Damen (Slip)</option></select></div>
+                                <div><label for="uw_size_sale">Größe</label><select id="uw_size_sale"><option selected>M</option><option>L</option></select></div>
+                                <div><label for="uw_color_sale">Farbe</label><select id="uw_color_sale"><option selected>Schwarz/Neon</option></select></div>
+                            </div>
+                            <button class="buy-button">In den Warenkorb</button>
+                        </div>
+
+                        <div class="product-card" style="grid-column: span 3;"><p style="color:var(--neon-blue); padding: 10px; text-align: center;">... Viele weitere Restposten hier.</p></div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        </main>
+    
+    <div id="checkout-modal">
+      <div class="modal-content">
+        <span class="close-button" id="close-modal">&times;</span>
+        
+        <div class="step-navigation">
+            <span id="step-nav-1" class="active">1. Warenkorb</span>
+            <span id="step-nav-2">2. Versand</span>
+            <span id="step-nav-3">3. Zahlung & Prüfung</span>
+            <span id="step-nav-4">4. Bestätigung</span>
+        </div>
+        
+        <div class="checkout-step active" id="step-1">
+            <h2>🛍️ Ihr Warenkorb</h2>
+            <ul id="cart-list">
+                </ul>
+        </div>
+        
+        <div class="checkout-step" id="step-2">
+            <h2>📍 Versanddetails & Adresse</h2>
+            
+            <div class="form-group">
+                <label for="shipping-email">E-Mail-Adresse (für Bestellbestätigung)</label>
+                <input type="email" id="shipping-email" placeholder="ihre@email.de" required value="demo@winterlight.de">
+            </div>
+            
+            <div class="form-group">
+                <label for="shipping-name">Vollständiger Name</label>
+                <input type="text" id="shipping-name" placeholder="Max Mustermann" required value="Max Mustermann">
+            </div>
+            
+            <div class="form-group">
+                <label for="shipping-address">Straße & Hausnummer</label>
+                <input type="text" id="shipping-address" placeholder="Neonstraße 42" required value="Neonstraße 42">
+            </div>
+            
+            <div class="form-group" style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label for="shipping-zip">PLZ</label>
+                    <input type="text" id="shipping-zip" placeholder="10115" required value="10115">
+                </div>
+                <div style="flex: 3;">
+                    <label for="shipping-city">Ort</label>
+                    <input type="text" id="shipping-city" placeholder="Berlin" required value="Berlin">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="shipping-country">Land</label>
+                <select id="shipping-country">
+                    <option selected value="Deutschland">Deutschland</option>
+                    <option value="Österreich">Österreich</option>
+                    <option value="Schweiz">Schweiz</option>
+                    <option value="EU-Land">EU-Land</option>
+                </select>
+            </div>
+            
+            <hr style="border-color: #333; margin: 30px 0;">
+            
+            <h3>📦 Versandart auswählen</h3>
+            
+            <div class="form-group">
+                <div class="radio-group">
+                    <input type="radio" id="ship-standard" name="shipping-method" value="Standardversand" checked data-cost="5.99">
+                    <label for="ship-standard">Standardversand (3-5 Werktage)</label>
+                    <p>5,99 € (Ab 150,00 € Warenwert kostenfrei!)</p>
+                </div>
+                <div class="radio-group">
+                    <input type="radio" id="ship-express" name="shipping-method" value="Expressversand" data-cost="14.99">
+                    <label for="ship-express">Expressversand (1-2 Werktage)</label>
+                    <p>14,99 € (Garantiert vor Festival)</p>
+                </div>
+                <div class="radio-group">
+                    <input type="radio" id="ship-pickup" name="shipping-method" value="Festival-Abholung" data-cost="0.00">
+                    <label for="ship-pickup">Festival-Abholung (Spart Versandkosten)</label>
+                    <p>0,00 € (Abholung am WL Info-Counter)</p>
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                 <input type="checkbox" id="shipping-insurance" data-cost="2.99">
+                 <label for="shipping-insurance">Zusätzliche Versandversicherung</label>
+                 <p>2,99 € (Optional: Versichert Ihre Sendung gegen Verlust oder Beschädigung während des Transports)</p>
+            </div>
+
+        </div>
+        
+        <div class="checkout-step" id="step-3">
+            <h2>💳 Zahlungsmethode & Zusammenfassung</h2>
+            
+            <h3>Zahlungsart auswählen</h3>
+            <div class="form-group">
+                <div class="radio-group">
+                    <input type="radio" id="pay-paypal" name="payment-method" value="PayPal" checked>
+                    <label for="pay-paypal">PayPal</label>
+                    <p>Sichere Zahlung ohne manuelle Daten.</p>
+                </div>
+                <div class="radio-group">
+                    <input type="radio" id="pay-creditcard" name="payment-method" value="Kreditkarte">
+                    <label for="pay-creditcard">Kreditkarte (Visa, Mastercard, Amex)</label>
+                    <p>Abbuchung erfolgt sofort bei Kaufabschluss.</p>
+                </div>
+                <div class="radio-group">
+                    <input type="radio" id="pay-klarna" name="payment-method" value="Klarna">
+                    <label for="pay-klarna">Klarna (Kauf auf Rechnung)</label>
+                    <p>Zahle erst nach Erhalt der Ware.</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Zusammenfassung Ihrer Bestellung</h3>
+            <div class="summary-box">
+                <h4>Ihre Artikel</h4>
+                <ul id="summary-cart-list" style="list-style: none; padding: 0;">
+                    </ul>
+                
+                <h4 style="margin-top: 20px;">Versand- & Zahlungsdaten</h4>
+                <p><strong>Versand an:</strong> <span id="summary-address"></span></p>
+                <p><strong>E-Mail (Bestätigung):</strong> <span id="summary-email"></span></p>
+                <p><strong>Gewählter Versand:</strong> <span id="summary-shipping"></span></p>
+                <p><strong>Gewählte Zahlung:</strong> <span id="summary-payment"></span></p>
+                
+                <h4 style="margin-top: 20px;">Kostenübersicht</h4>
+                <p>Warenwert (Netto): <span id="summary-netto"></span></p>
+                <p>Mehrwertsteuer (19%): <span id="summary-vat"></span></p>
+                <p>Versandkosten: <span id="summary-shipping-cost"></span></p>
+                <p style="color: var(--tracking-green);">Versandversicherung: <span id="summary-insurance-cost"></span></p>
+                
+                <div id="final-total">Gesamtbetrag (Brutto): <span id="summary-total"></span></div>
+            </div>
+        </div>
+        
+        <div class="checkout-step" id="step-4">
+            <div id="confirmation-message">
+                <h3>🎉 Ihre Bestellung ist eingegangen!</h3>
+                <p>Vielen Dank für Ihren Einkauf im **Winterlight Festival Merchandise Shop**!</p>
+                <p>
+                    Ihre Bestellung **<span id="order-number"></span>** wird nun schnellstmöglich bearbeitet und in Kürze an 
+                    <strong id="final-shipping-address"></strong> versendet.
+                </p>
+            </div>
+            
+            <div class="tracking-container">
+                <div class="qr-code-box">
+                    <h4>Tracking-Code</h4>
+                    <div id="qrcode-canvas" style="display: inline-block;">
+                        </div>
+                    <p>Scannen Sie den Code für den mobilen Tracking-Link!</p>
+                </div>
+                
+                <div class="tracking-timeline">
+                    <h4>📦 Bestell- und Versandstatus</h4>
+                    <div id="timeline-placeholder">
+                        </div>
+                </div>
+            </div>
+            
+            <div class="additional-docs">
+                <h4>Wichtige Dokumente in Ihrer Sendung</h4>
+                <p>
+                    <span>PDF Bestellbestätigung & Rechnung</span>
+                    <button class="action-button" onclick="printOrder()">📥 Als PDF speichern</button>
+                </p>
+                <p>
+                    <span>Rückversandschein (DHL/DPD)</span>
+                    <span style="color: var(--tracking-green);">Ist dem Paket beigelegt</span>
+                </p>
+                <p>
+                    <span>Digitales Echtheitszertifikat (NFT)</span>
+                    <span style="color: var(--tracking-green);">Code liegt der Ware bei</span>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <span id="cart-total">Warenwert: 0,00 € <small>inkl. 19% MwSt.</small></span>
+            <button class="checkout-button" id="prev-step">← Zurück</button>
+            <button class="checkout-button" id="close-checkout">Abbrechen & Shoppen</button>
+            <button class="checkout-button" id="next-step">Weiter zu Schritt 2</button>
+            <button class="checkout-button" id="final-confirm" style="display: none;">JETZT KAUFEN</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+        <div class="footer-grid">
+            
+            <div>
+                <h3>Rechtliche Grundlagen</h3>
+                <p>Unsere Allgemeinen Geschäftsbedingungen (AGB) regeln den Kauf von Waren in diesem Shop. Durch den Abschluss einer Bestellung stimmen Sie diesen zu.</p>
+                <p>• <a href="#">Widerrufsrecht (14 Tage)</a></p>
+                <p>• <a href="#">Liefer- & Zahlungsbedingungen</a></p>
+                <p>• <a href="#">Datenschutzrichtlinie</a></p>
+                <p style="color: var(--neon-pink); margin-top: 15px;">**Achtung:** Dies ist ein Demo-Shop. Links sind nicht funktional.</p>
+            </div>
+            
+            <div>
+                <h3>Impressum & Kontakt</h3>
+                <p>Verantwortlich für den Inhalt und den Betrieb des Shops:</p>
+                <p>Winterlight Festival Retail GmbH<br>Merchandise Hauptquartier 1<br>10115 Berlin, Deutschland</p>
+                <p>E-Mail: <span style="color: var(--highlight-yellow);">shop@winterlight-festival.de</span></p>
+                <p>Tel: +49 (0) 30 / 123 456</p>
+            </div>
+            
+            <div>
+                <h3>Service & Qualität</h3>
+                <p>Ihre Zufriedenheit ist unser Anspruch. Kontaktieren Sie uns bei Fragen zu Größen, Materialien oder Allergien.</p>
+                <p>• 100% "Made in Germany" Garantie</p>
+                <p>• Schneller Support & Retourenabwicklung</p>
+                <p>• <a href="#">Häufig gestellte Fragen (FAQ)</a></p>
+                <p>• <a href="#">Streitschlichtung EU</a></p>
+            </div>
+        </div>
+        <p class="copy" style="text-align: center; margin-top: 30px;">© 2024 Winterlight Festival Retail GmbH. Alle Rechte vorbehalten. Design by Neon-Code.</p>
+    </footer>
+
+    <script>
+        // Globale Variablen & Konfiguration
+        let cartItems = [];
+        let currentStep = 1;
+        const totalSteps = 4;
+        const VAT_RATE = 0.19; // 19% Mehrwertsteuer
+        const SHIPPING_FREE_LIMIT = 150.00; // Porto-Frei ab 150 EUR
+        const INSURANCE_COST = 2.99; // Kosten für die optionale Versicherung
+
+        
+        // DOM Elemente
+        const cartCountElement = document.getElementById('cart-count');
+        const cartButton = document.getElementById('cart-button');
+        const checkoutModal = document.getElementById('checkout-modal');
+        const cartListElement = document.getElementById('cart-list');
+        const modalSteps = [
+            document.getElementById('step-1'),
+            document.getElementById('step-2'),
+            document.getElementById('step-3'),
+            document.getElementById('step-4')
+        ];
+        const stepNavs = [
+            document.getElementById('step-nav-1'),
+            document.getElementById('step-nav-2'),
+            document.getElementById('step-nav-3'),
+            document.getElementById('step-nav-4')
+        ];
+        const nextButton = document.getElementById('next-step');
+        const prevButton = document.getElementById('prev-step');
+        const finalConfirmButton = document.getElementById('final-confirm');
+        const timelinePlaceholder = document.getElementById('timeline-placeholder');
+
+
+        // Zustand des Checkouts 
+        let checkoutData = {
+            shipping: { cost: 0.00, method: 'Standardversand', insurance: false, insuranceCost: 0.00, email: '', name: '', address: '', zip: '', city: '', country: 'Deutschland' },
+            payment: { method: 'PayPal' },
+            subtotalBrutto: 0.00,
+            subtotalNetto: 0.00,
+            vatAmount: 0.00,
+            total: 0.00,
+            orderNumber: ''
+        };
+        
+        // --- WARENKORB LOGIK ---
+
+        function updateCartCount() {
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountElement.textContent = totalItems;
+        }
+
+        function addToCart(event) {
+            const button = event.target;
+            const card = button.closest('.product-card');
+            
+            const name = card.querySelector('h3').textContent;
+            // Alle Preise im HTML sind Brutto
+            const priceBrutto = parseFloat(card.querySelector('.price').dataset.price); 
+
+            let details = '';
+            let quantity = 1;
+            
+            const selects = card.querySelectorAll('.details-select select');
+            if (selects.length > 0) {
+                 const detailParts = Array.from(selects).map(select => {
+                    const label = select.previousElementSibling ? select.previousElementSibling.textContent : '';
+                    return `${label}: ${select.value}`;
+                });
+                details = detailParts.join(', ');
+            }
+            
+            const accessoryDetailsElement = card.querySelector('.accessory-details');
+            if (accessoryDetailsElement) {
+                details = accessoryDetailsElement.textContent.trim().replace(/\s+/g, ' ');
+            }
+            
+            const newItem = { name, priceBrutto, details, quantity };
+            cartItems.push(newItem);
+            
+            updateCartCount();
+            alert(`✅ Hinzugefügt: ${newItem.name} (${newItem.details}) für ${newItem.priceBrutto.toFixed(2).replace('.', ',')} € (Brutto).`);
+        }
+        
+        // --- CHECKOUT LOGIK ---
+
+        function calculateTotals() {
+            let subtotalBrutto = 0;
+            cartItems.forEach(item => {
+                subtotalBrutto += item.priceBrutto * item.quantity;
+            });
+
+            // Versandkosten (Brutto-Basis)
+            const selectedShippingRadio = document.querySelector('input[name="shipping-method"]:checked');
+            let baseShippingCost = parseFloat(selectedShippingRadio.dataset.cost);
+            let finalShippingCost = baseShippingCost;
+
+            // Porto-Frei Regel:
+            if (subtotalBrutto >= SHIPPING_FREE_LIMIT && selectedShippingRadio.value === 'Standardversand') {
+                finalShippingCost = 0.00;
+            } else if (selectedShippingRadio.value === 'Festival-Abholung') {
+                finalShippingCost = 0.00; // Festival-Abholung ist immer 0
+            }
+            
+            checkoutData.shipping.method = selectedShippingRadio.value;
+            checkoutData.shipping.cost = finalShippingCost; // Speichere die finalen Versandkosten
+
+            // Versicherungs-Kosten
+            const insuranceCheckbox = document.getElementById('shipping-insurance');
+            checkoutData.shipping.insurance = insuranceCheckbox ? insuranceCheckbox.checked : false;
+            checkoutData.shipping.insuranceCost = checkoutData.shipping.insurance ? INSURANCE_COST : 0.00;
+
+            // MwSt. und Netto berechnen
+            const vatAmount = subtotalBrutto * VAT_RATE / (1 + VAT_RATE);
+            const subtotalNetto = subtotalBrutto - vatAmount;
+            
+            checkoutData.subtotalBrutto = subtotalBrutto;
+            checkoutData.subtotalNetto = subtotalNetto;
+            checkoutData.vatAmount = vatAmount;
+            
+            // Gesamtbetrag: Artikel (Brutto) + Versand (Brutto) + Versicherung (Brutto)
+            checkoutData.total = subtotalBrutto + checkoutData.shipping.cost + checkoutData.shipping.insuranceCost;
+        }
+
+        // Hauptfunktion zur Steuerung der Schritte
+        function showStep(stepIndex) {
+            // Validierung des vorherigen Schritts, bevor weitergegangen wird
+            if (stepIndex > currentStep) {
+                if (!validateStep(currentStep)) {
+                    return; // Stoppt den Wechsel, wenn Validierung fehlschlägt
+                }
+            }
+            
+            currentStep = stepIndex;
+
+            // Aktuellen Schritt anzeigen, alle anderen ausblenden
+            modalSteps.forEach((step, index) => {
+                const isActive = index + 1 === currentStep;
+                step.classList.toggle('active', isActive);
+            });
+            
+            // Navigationsleiste aktualisieren
+            stepNavs.forEach((nav, index) => {
+                nav.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    nav.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    nav.classList.add('active');
+                }
+            });
+
+            // Button-Text und -Sichtbarkeit aktualisieren
+            updateButtonVisibility();
+            
+            // Inhalt aktualisieren, wenn der Schritt 1 (Warenkorb) erreicht wird
+            if (currentStep === 1) {
+                renderCart();
+            } 
+            // Inhalt aktualisieren, wenn der Schritt 3 (Zusammenfassung) erreicht wird
+            else if (currentStep === 3) {
+                 calculateTotals(); // Wichtig: Zuerst berechnen!
+                 collectDataAndRenderSummary();
+            } else if (currentStep === 4) {
+                 renderConfirmation();
+            }
+        }
+        
+        function updateButtonVisibility() {
+            // Button-Anzeigen Logik
+            nextButton.style.display = (currentStep < totalSteps - 1) ? 'inline-block' : 'none';
+            prevButton.style.display = (currentStep > 1 && currentStep < totalSteps) ? 'inline-block' : 'none';
+            finalConfirmButton.style.display = (currentStep === totalSteps - 1) ? 'inline-block' : 'none';
+            document.getElementById('close-checkout').style.display = (currentStep < totalSteps) ? 'inline-block' : 'none';
+
+            // Button-Text Logik
+            if (currentStep === 1) {
+                nextButton.textContent = 'Weiter zu Schritt 2';
+                // Deaktiviere "Weiter" in Schritt 1, wenn Warenkorb leer ist
+                nextButton.disabled = cartItems.length === 0; 
+                if (cartItems.length === 0) nextButton.textContent = 'Warenkorb ist leer';
+            } else if (currentStep === 2) {
+                nextButton.textContent = 'Weiter zur Zahlung & Prüfung';
+                nextButton.disabled = false;
+            } else if (currentStep === 4) {
+                document.getElementById('close-checkout').textContent = 'Zurück zum Shop';
+            } else {
+                 document.getElementById('close-checkout').textContent = 'Abbrechen & Shoppen';
+            }
+        }
+        
+        // 1. Warenkorb rendern (Schritt 1)
+        function renderCart() {
+            cartListElement.innerHTML = '';
+            calculateTotals(); // Aktualisiert subtotalBrutto in checkoutData
+
+            if (cartItems.length === 0) {
+                cartListElement.innerHTML = '<p class="empty-cart-message">Ihr Warenkorb ist leer. Fügen Sie einige coole Festival-Artikel hinzu!</p>';
+                checkoutData.subtotalBrutto = 0;
+                checkoutData.total = 0;
+                updateButtonVisibility(); 
+                return;
+            }
+            
+            cartItems.forEach(item => {
+                const li = document.createElement('li');
+                const itemTotal = item.priceBrutto * item.quantity;
+
+                li.innerHTML = `
+                    <div class="item-details">
+                        <strong>${item.name} (x${item.quantity})</strong>
+                        <small>${item.details}</small>
+                    </div>
+                    <span class="item-price">${itemTotal.toFixed(2).replace('.', ',')} €</span>
+                `;
+                cartListElement.appendChild(li);
+            });
+            
+            // Zeigt den Zwischenstand am Ende von Schritt 1 an
+            document.getElementById('cart-total').innerHTML = `Warenwert: ${checkoutData.subtotalBrutto.toFixed(2).replace('.', ',')} € <small>inkl. 19% MwSt.</small>`;
+
+            updateButtonVisibility(); 
+        }
+        
+        // 2. Validierung (Schritt 2)
+        function validateStep(step) {
+            if (step === 1 && cartItems.length === 0) {
+                alert("Der Warenkorb ist leer! Bitte fügen Sie Artikel hinzu, um fortzufahren.");
+                return false;
+            }
+            if (step === 2) {
+                const email = document.getElementById('shipping-email').value;
+                const name = document.getElementById('shipping-name').value;
+                const address = document.getElementById('shipping-address').value;
+                const zip = document.getElementById('shipping-zip').value;
+                const city = document.getElementById('shipping-city').value;
+                
+                // Einfache Validierung
+                if (!email || !name || !address || !zip || !city) {
+                    alert("Bitte füllen Sie alle Adressfelder aus.");
+                    return false;
+                }
+                
+                // Versand- und Adressdaten speichern (Kosten werden in calculateTotals() neu berechnet)
+                checkoutData.shipping.email = email;
+                checkoutData.shipping.name = name;
+                checkoutData.shipping.address = address;
+                checkoutData.shipping.zip = zip;
+                checkoutData.shipping.city = city;
+                checkoutData.shipping.country = document.getElementById('shipping-country').value;
+
+                return true;
+            }
+            return true;
+        }
+
+        // 3. Zusammenfassung erstellen (Schritt 3)
+        function collectDataAndRenderSummary() {
+            // Zahlungsart speichern
+            const selectedPayment = document.querySelector('input[name="payment-method"]:checked');
+            checkoutData.payment.method = selectedPayment.value;
+            
+            // Zusammenfassung Adressdaten
+            const fullAddress = `${checkoutData.shipping.name}, ${checkoutData.shipping.address}, ${checkoutData.shipping.zip} ${checkoutData.shipping.city}, ${checkoutData.shipping.country}`;
+            document.getElementById('summary-address').textContent = fullAddress;
+            document.getElementById('summary-email').textContent = checkoutData.shipping.email;
+            
+            const shippingDetails = checkoutData.shipping.cost === 0.00 && checkoutData.shipping.method === 'Standardversand'
+                ? `${checkoutData.shipping.method} (Porto-Frei!)`
+                : checkoutData.shipping.method;
+            
+            document.getElementById('summary-shipping').textContent = shippingDetails;
+            document.getElementById('summary-payment').textContent = checkoutData.payment.method;
+
+            // Zusammenfassung Kosten
+            document.getElementById('summary-netto').textContent = `${checkoutData.subtotalNetto.toFixed(2).replace('.', ',')} €`;
+            document.getElementById('summary-vat').textContent = `${checkoutData.vatAmount.toFixed(2).replace('.', ',')} €`;
+            
+            document.getElementById('summary-shipping-cost').textContent = `${checkoutData.shipping.cost.toFixed(2).replace('.', ',')} €`;
+            document.getElementById('summary-insurance-cost').textContent = `${checkoutData.shipping.insuranceCost.toFixed(2).replace('.', ',')} €`;
+            
+            document.getElementById('summary-total').textContent = `${checkoutData.total.toFixed(2).replace('.', ',')} €`;
+            
+            // Artikel-Zusammenfassung rendern
+            const summaryCartList = document.getElementById('summary-cart-list');
+            summaryCartList.innerHTML = '';
+             cartItems.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<p style="margin: 3px 0; color: #ccc;">• ${item.name} (x${item.quantity}) - ${item.priceBrutto.toFixed(2).replace('.', ',')} €/Stk.</p>`;
+                summaryCartList.appendChild(li);
+            });
+        }
+        
+        // 4. Kauf abschließen (Schritt 4)
+        function finalizePurchase() {
+            if (!validateStep(3)) return; 
+            
+            // Generiere eine zufällige Bestellnummer
+            checkoutData.orderNumber = 'WL' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100);
+            
+            // Gehe zum Bestätigungsschritt
+            showStep(4);
+        }
+        
+        // --- NEUE FUNKTION: Tracking-Simulation rendern ---
+        function renderTrackingSimulation() {
+            const today = new Date();
+            const formatDate = (date, daysOffset = 0) => {
+                const d = new Date(date);
+                d.setDate(d.getDate() + daysOffset);
+                return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            };
+            const formatTime = (date, hoursOffset = 0, minutesOffset = 0) => {
+                const d = new Date(date);
+                d.setHours(d.getHours() + hoursOffset);
+                d.setMinutes(d.getMinutes() + minutesOffset);
+                return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            };
+            
+            // Tracking-Schritte definieren (Simulierte Zukunft)
+            let trackingSteps = [
+                { status: 'Bestellung eingegangen', location: 'WL Merch Zentrale', active: true, offsetDays: 0, offsetHours: 0, offsetMinutes: -2 },
+                { status: 'Ware wird im Lager verpackt', location: 'Logistikzentrum WL-OST', active: true, offsetDays: 0, offsetHours: 0, offsetMinutes: 0 },
+                { status: 'Sendung im Verteilzentrum angemeldet', location: 'Logistikzentrum WL-OST', active: true, offsetDays: 0, offsetHours: 1, offsetMinutes: 30 },
+                { status: 'Verpackung im Zustellfahrzeug/LKW verladen', location: 'Logistikzentrum Partner (z.B. DHL/DPD)', active: false, offsetDays: 1, offsetHours: 4, offsetMinutes: 0 },
+                { status: 'Wird dem Empfänger zugestellt (Geschätzter Liefertag)', location: checkoutData.shipping.city, active: false, offsetDays: 2, offsetHours: 10, offsetMinutes: 0 },
+                { status: 'Zugestellt', location: checkoutData.shipping.city, active: false, offsetDays: 3, offsetHours: 15, offsetMinutes: 0 }
+            ];
+            
+            // Wenn Festival-Abholung gewählt wurde, vereinfachen wir
+            if (checkoutData.shipping.method === 'Festival-Abholung') {
+                 trackingSteps.splice(3, 3); // Entferne alle Zustellschritte
+                 trackingSteps.push(
+                    { status: 'Zur Abholung bereit am Festival-Counter', location: 'WL Festival Info Point', active: false, offsetDays: 1, offsetHours: 12, offsetMinutes: 0 }
+                 );
+            } else if (checkoutData.shipping.insurance) {
+                // Füge einen Hinweis bei der LKW-Verladung hinzu, wenn Versicherung gewählt
+                 trackingSteps[3].status = 'Verpackung im Zustellfahrzeug/LKW verladen (Versichert)';
+            }
+
+
+            timelinePlaceholder.innerHTML = '';
+            
+            // Die ersten 3 Schritte sind 'Aktiv' für die sofortige Bestätigung
+            trackingSteps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.classList.add('timeline-item');
+                
+                // Wir stellen die ersten drei Schritte auf "aktiv"
+                if (index < 3) { 
+                    step.active = true;
+                }
+                
+                if (step.active) {
+                    div.classList.add('active');
+                }
+                
+                const dateText = (index === 0 || index === 1 || index === 2) 
+                    ? `${formatDate(today, step.offsetDays)} um ${formatTime(today, step.offsetHours, step.offsetMinutes)} Uhr`
+                    : `Voraussichtlich: ${formatDate(today, step.offsetDays)} - ${formatDate(today, step.offsetDays + 1)}`;
+
+
+                div.innerHTML = `
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-info">
+                        <strong>${step.status}</strong>
+                        <small>${step.location} | ${dateText}</small>
+                    </div>
+                `;
+                timelinePlaceholder.appendChild(div);
+            });
+            
+            // Füge die Verbindungslinien manuell hinzu
+            const items = timelinePlaceholder.querySelectorAll('.timeline-item');
+            items.forEach((item, index) => {
+                if (index < items.length - 1) {
+                    const line = document.createElement('div');
+                    line.style.position = 'absolute';
+                    line.style.left = '37px';
+                    line.style.width = '2px';
+                    line.style.height = 'calc(100% - 15px)';
+                    line.style.top = '18px';
+                    line.style.backgroundColor = '#555';
+                    line.style.zIndex = '0';
+                    item.style.position = 'relative'; 
+                    item.appendChild(line);
+                }
+            });
+        }
+
+        // 5. Bestätigungsnachricht rendern (Schritt 4)
+        function renderConfirmation() {
+            document.getElementById('final-email-address').textContent = checkoutData.shipping.email;
+            document.getElementById('order-number').textContent = checkoutData.orderNumber;
+            
+            const shippingAddress = `${checkoutData.shipping.address}, ${checkoutData.shipping.zip} ${checkoutData.shipping.city}, ${checkoutData.shipping.country}`;
+            document.getElementById('final-shipping-address').textContent = shippingAddress;
+            
+            // 1. QR-Code generieren
+            const qrCodeElement = document.getElementById('qrcode-canvas');
+            qrCodeElement.innerHTML = ''; // Vorherigen Code löschen
+            // Wir generieren einen QR-Code, der auf die fiktive Tracking-Nummer verlinkt.
+            const trackingLink = `https://tracking.wl-festival.de/?id=${checkoutData.orderNumber}`;
+
+            new QRCode(qrCodeElement, {
+                text: trackingLink,
+                width: 150,
+                height: 150,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // 2. Tracking-Simulation starten
+            renderTrackingSimulation();
+            
+            // Setze den Warenkorb endgültig zurück und aktualisiere den Zähler
+            // Dies ist eine Simulation, daher lassen wir den Warenkorb-Zustand für andere Tests unverändert.
+            // In einem echten Shop würde hier der Warenkorb geleert werden.
+            // cartItems = [];
+            // updateCartCount();
+
+            // Blendet die Navigationsbuttons im letzten Schritt aus und ändert den Abbrechen-Button
+            updateButtonVisibility(); 
+            document.getElementById('close-checkout').onclick = closeModal;
+        }
+
+        // --- NEUE FUNKTION: PDF Export ---
+        function printOrder() {
+            // Die CSS Media Query '@media print' kümmert sich um die Formatierung
+            window.print();
+        }
+        window.printOrder = printOrder; // Macht die Funktion global für den Button-Klick
+
+
+        // 6. Modal öffnen und schließen
+        function openModal() {
+            showStep(1); 
+            checkoutModal.style.display = 'block';
+            
+            // Stellt sicher, dass bei erneutem Öffnen in Schritt 2 die Kosten neu berechnet werden,
+            // falls sich die Versicherung oder Versandart ändert.
+            document.querySelectorAll('input[name="shipping-method"], #shipping-insurance').forEach(element => {
+                element.removeEventListener('change', calculateTotals); 
+                element.addEventListener('change', calculateTotals);
+            });
+        }
+
+        function closeModal() {
+            checkoutModal.style.display = 'none';
+            currentStep = 1; 
+            document.getElementById('close-checkout').onclick = closeModal; 
+        }
+
+        // --- EVENT LISTENER INIT ---
+        
+        document.querySelectorAll('.buy-button').forEach(button => {
+            button.addEventListener('click', addToCart);
+        });
+
+        cartButton.addEventListener('click', openModal);
+
+        document.getElementById('close-modal').addEventListener('click', closeModal);
+        document.getElementById('close-checkout').addEventListener('click', closeModal);
+
+        nextButton.addEventListener('click', () => showStep(currentStep + 1));
+        prevButton.addEventListener('click', () => showStep(currentStep - 1));
+        finalConfirmButton.addEventListener('click', finalizePurchase);
+
+        window.onclick = function(event) {
+            if (event.target == checkoutModal) {
+                closeModal();
+            }
+        }
+        
+        // --- AKKORDEON LOGIK ---
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const item = header.closest('.accordion-item');
+                const isActive = item.classList.contains('active');
+                
+                document.querySelectorAll('.accordion-item').forEach(otherItem => {
+                    otherItem.classList.remove('active');
+                });
+
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+        
+        // Stellt sicher, dass die erste Kategorie (Angebote) beim Start geöffnet ist.
+        document.getElementById('special-offers-section').classList.add('active');
+    </script>
+</body>
+</html>

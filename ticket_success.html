@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestellbestätigung - Winterlight Festival</title>
+    
+    <script src="qrcode.min.js"></script>
+    <script src="html2canvas.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    
+    <style>
+        /* Allgemeine Neon-Einstellungen */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+        }
+
+        /* Basis-Layout und Header-Styling */
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px solid var(--neon-pink);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        .logo {
+            font-size: 1.8em;
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        main {
+            flex-grow: 1;
+            padding: 40px 20px;
+        }
+        h1.neon-text {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        .message-box {
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            padding: 25px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid var(--neon-blue);
+            border-radius: 10px;
+        }
+        
+        /* Das eigentliche Ticket-Feld (wird für PDF verwendet) */
+        #ticket-container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            background: linear-gradient(145deg, #1f083d, #0d041a); 
+            border: 4px solid var(--neon-pink);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+            text-align: left;
+        }
+        
+        #ticket-container h2 {
+            color: var(--neon-pink);
+            font-size: 2em;
+            border-bottom: 2px dashed rgba(255, 0, 255, 0.5);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .ticket-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.2);
+        }
+        .ticket-detail strong {
+            color: var(--neon-blue);
+        }
+
+        /* QR-Code und Validierung */
+        .qr-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 240, 255, 0.3);
+        }
+        #qrcode-display {
+            width: 150px;
+            height: 150px;
+            border: 5px solid white;
+            padding: 5px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .validation-info {
+            text-align: right;
+            font-size: 1.1em;
+        }
+        .validation-info p {
+            margin: 5px 0;
+        }
+        .validation-info strong {
+            font-size: 1.4em;
+            color: var(--neon-pink);
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Download Button */
+        #download-btn {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink);
+            margin-top: 20px;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        #download-btn:hover {
+            background-color: #ff33cc;
+        }
+        
+        /* U18 Hinweis Styling */
+        .u18-notice {
+            color: yellow;
+            background: rgba(255, 255, 0, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            border: 1px dashed yellow;
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="index.html" class="logo">WINTERLIGHT FESTIVAL</a>
+        <nav>
+            <a href="tickets.html" class="nav-button">Neue Tickets kaufen</a>
+            </nav>
+    </header>
+
+    <main>
+        <h1 class="neon-text">🎉 Bestellung erfolgreich!</h1>
+        
+        <div class="message-box">
+            <p style="font-size: 1.2em;">Vielen Dank, <span id="display-name"></span>! Ihre Bestellung wurde erfolgreich verarbeitet. Die Tickets werden in Kürze an die hinterlegte E-Mail-Adresse versandt (simuliert).</p>
+            <p>Ihr digitales Ticket finden Sie unten. Speichern Sie es als PDF für einen reibungslosen Einlass am Veranstaltungstag.</p>
+        </div>
+
+        <div id="ticket-area">
+            
+            <button id="download-btn" onclick="generatePDF()">Ticket als PDF herunterladen</button>
+
+            <div id="ticket-container">
+                <h2>WINTERLIGHT FESTIVAL - OFFIZIELLES TICKET</h2>
+                
+                <div class="ticket-detail">
+                    <span>Ticket-Inhaber:</span>
+                    <strong id="ticket-owner"></strong>
+                </div>
+                <div class="ticket-detail">
+                    <span>Gesamtbetrag:</span>
+                    <strong id="ticket-amount"></strong>
+                </div>
+                <div class="ticket-detail">
+                    <span>Zahlungsmethode:</span>
+                    <strong id="ticket-payment"></strong>
+                </div>
+                <div class="ticket-detail">
+                    <span>Simulierte ID-Verifizierung:</span>
+                    <strong id="ticket-verification"></strong>
+                </div>
+                
+                <p style="font-weight: bold; margin-top: 15px; color: var(--neon-blue);">Ihre Tickets:</p>
+                <ul id="ticket-items" style="list-style-type: none; padding: 0; margin-left: 0; font-size: 0.9em;">
+                    </ul>
+                
+                <div id="u18-warning-display" class="u18-notice" style="display:none;">
+                    WICHTIG: Sie sind U18. Dieses Tagesticket ist nur in Begleitung eines Erziehungsberechtigten oder mit gültigem "Muttizettel" einlösbar.
+                </div>
+
+                <div class="qr-section">
+                    <div id="qrcode-display">
+                        </div>
+                    <div class="validation-info">
+                        <p>Ticket Code zur Validierung:</p>
+                        <strong id="validation-code"></strong>
+                        <p style="font-size: 0.8em; margin-top: 10px;">Zeigen Sie diesen Code am Eingang vor.</p>
+                    </div>
+                </div>
+
+            </div>
+            
+        </div>
+    </main>
+    
+    <script>
+        let orderData = {};
+        
+        // --- Hilfsfunktion: Zufälligen Validierungscode generieren ---
+        function generateValidationCode() {
+            const prefix = "WTFL"; // Winterlight Festival
+            const segment1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const segment2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `${prefix}-${segment1}-${segment2}`;
+        }
+        
+        // --- Hauptfunktion: Daten laden und anzeigen ---
+        function loadOrderData() {
+            const orderDataString = sessionStorage.getItem('orderData');
+            
+            if (!orderDataString) {
+                alert('Bestelldaten nicht gefunden. Rückkehr zur Ticket-Seite.');
+                window.location.href = 'tickets.html';
+                return;
+            }
+
+            orderData = JSON.parse(orderDataString);
+            const total = parseFloat(orderData.amount).toFixed(2).replace('.', ',');
+            const validationCode = generateValidationCode();
+            
+            // 1. Allgemeine Infos setzen
+            document.getElementById('display-name').textContent = orderData.customerName;
+            document.getElementById('ticket-owner').textContent = orderData.customerName;
+            document.getElementById('ticket-amount').textContent = `€ ${total}`;
+            document.getElementById('ticket-payment').textContent = orderData.paymentMethod || 'Unbekannt';
+            
+            // 2. Simulierte Verifizierung
+            const docType = orderData.simulatedVerification.type === 'ID' ? 'Perso' : 
+                            orderData.simulatedVerification.type === 'Pass' ? 'Reisepass' : 
+                            orderData.simulatedVerification.type === 'Driver' ? 'Führerschein' : 'Keine Angabe';
+            const verifText = `${docType} (${orderData.simulatedVerification.number.substring(0, 4)}****)`;
+            document.getElementById('ticket-verification').textContent = verifText;
+            
+            // 3. Validierungscode
+            document.getElementById('validation-code').textContent = validationCode;
+
+            // 4. Ticket-Liste
+            const itemsList = document.getElementById('ticket-items');
+            orderData.items.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.textContent = `• ${item.quantity} x ${item.name}`;
+                itemsList.appendChild(listItem);
+            });
+            
+            // 5. U18 Hinweis
+            if (orderData.isU18TicketPurchase) {
+                 document.getElementById('u18-warning-display').style.display = 'block';
+            }
+            
+            // 6. QR Code generieren (mit der hochgeladenen qrcode.min.js)
+            generateQRCode(validationCode, orderData.customerName);
+            
+            // Daten löschen, damit bei Neuladen kein erneuter Kauf simuliert wird
+            sessionStorage.removeItem('orderData');
+        }
+
+        // --- QR Code Funktion ---
+        function generateQRCode(code, name) {
+            // Der QR-Code enthält den Validierungscode und den Namen
+            const qrData = `WLTF_TICKET|CODE:${code}|NAME:${name}|AMOUNT:${orderData.amount}`;
+
+            // Prüfen, ob die qrcode.js Bibliothek geladen ist
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(document.getElementById("qrcode-display"), {
+                    text: qrData,
+                    width: 150,
+                    height: 150,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            } else {
+                document.getElementById("qrcode-display").innerHTML = '<p style="color:red; font-size: 0.8em; text-align: center;">QR Code Bibliothek nicht geladen.</p>';
+            }
+        }
+        
+        // --- PDF Erstellung Funktion ---
+        function generatePDF() {
+            // Der Bereich, der in die PDF konvertiert werden soll
+            const input = document.getElementById('ticket-container');
+            
+            // Prüfen, ob die Bibliotheken geladen sind
+            if (typeof html2canvas === 'undefined' || typeof jspdf === 'undefined' || typeof jspdf.jsPDF === 'undefined') {
+                 alert('Fehler: Die benötigten Bibliotheken (html2canvas oder jspdf) wurden nicht korrekt geladen. Der Download kann nicht durchgeführt werden.');
+                 return;
+            }
+
+            // Button deaktivieren, um Mehrfachklicks zu verhindern
+            const btn = document.getElementById('download-btn');
+            const originalText = btn.textContent;
+            btn.textContent = "PDF wird erstellt...";
+            btn.disabled = true;
+
+            // 1. Konvertiere den Ticket-Container in ein Canvas-Bild
+            html2canvas(input, { 
+                scale: 2, // Höhere Auflösung für bessere PDF-Qualität
+                backgroundColor: null 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+                const imgProps= pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+                // 2. Füge das Bild zur PDF hinzu
+                pdf.addImage(imgData, 'PNG', 0, 10, pdfWidth, pdfHeight);
+                
+                // 3. Speichere die Datei
+                pdf.save(`Winterlight_Ticket_${orderData.customerName.replace(/\s/g, '_')}.pdf`);
+                
+                // Button zurücksetzen
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }).catch(error => {
+                console.error("Fehler bei der PDF-Generierung:", error);
+                alert('Ein Fehler ist bei der Erstellung des PDFs aufgetreten. Bitte versuchen Sie es erneut.');
+                // Button zurücksetzen
+                btn.textContent = originalText;
+                btn.disabled = false;
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadOrderData);
+        
+    </script>
+</body>
+</html>

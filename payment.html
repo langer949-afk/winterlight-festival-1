@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Zahlung (3/3)</title>
+    <link rel="stylesheet" href="bank_auth_styles.css"> 
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+            --card-bg: #1a2a40;
+            --success-green: #00ff88;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        /* Back Button Style */
+        .back-to-home-button {
+             background: none;
+             color: var(--text-light);
+             border: 1px solid var(--neon-blue);
+             padding: 10px 15px;
+             border-radius: 6px;
+             cursor: pointer;
+             float: left; 
+             margin-top: 20px;
+             margin-left: 20px;
+             font-size: 0.9em;
+             text-decoration: none;
+             display: inline-block;
+             transition: background-color 0.2s;
+        }
+        .back-to-home-button:hover {
+             background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        header {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 800px; 
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            margin-bottom: 10px;
+            padding-top: 50px; /* Platz für den Back Button */
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--neon-pink);
+            border-bottom: 2px dashed rgba(255, 0, 255, 0.3);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Payment Container --- */
+        .payment-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        /* --- Payment Method Selection --- */
+        .payment-options {
+            flex: 2;
+        }
+
+        .payment-method {
+            background-color: var(--card-bg);
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .payment-method:hover {
+            border-color: #666;
+        }
+
+        .payment-method.selected {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .payment-method input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.5);
+            accent-color: var(--neon-pink);
+        }
+        
+        .payment-method label {
+            font-weight: bold;
+            color: var(--text-light);
+            cursor: pointer;
+            flex-grow: 1;
+        }
+        
+        .payment-logos img {
+            height: 20px;
+            margin-left: 10px;
+            filter: grayscale(10%);
+        }
+        
+        /* --- Cart Summary (Right Side) --- */
+        .summary-box {
+            flex: 1;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--neon-pink);
+            padding: 20px;
+            border-radius: 8px;
+            position: sticky;
+            top: 20px; /* Bleibt beim Scrollen sichtbar */
+            height: fit-content;
+        }
+
+        .summary-box p {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+        
+        .summary-total {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--highlight-yellow);
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px dashed var(--neon-pink);
+        }
+
+        /* --- Buttons --- */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .back-button, .pay-button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            flex-grow: 1;
+        }
+        
+        .back-button {
+            background-color: #444;
+            color: var(--text-light);
+            margin-right: 10px;
+        }
+        
+        .back-button:hover {
+            background-color: #666;
+        }
+
+        .pay-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            margin-left: 10px;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .pay-button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        
+        .pay-button:hover:not(:disabled) {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        /* --- Overlay für Bank Simulation --- */
+        #bank-auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    
+    <a href="index.html" class="back-to-home-button">← Zurück zur Hauptseite</a>
+    
+    <header>
+        <h1>💳 Zahlung abschließen (3/3)</h1>
+        <p style="color: #ccc;">Wählen Sie Ihre gewünschte Zahlungsmethode.</p>
+    </header>
+
+    <main>
+        
+        <div class="payment-container">
+            
+            <div class="payment-options">
+                <h2>Zahlungsmethode wählen</h2>
+                
+                <div class="payment-method" data-method="credit_card">
+                    <input type="radio" id="radio_credit_card" name="payment_method" value="Kreditkarte">
+                    <label for="radio_credit_card">Kreditkarte</label>
+                    <div class="payment-logos">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_logo.svg/1200px-MasterCard_logo.svg.png" alt="MasterCard">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Visa.svg/1200px-Visa.svg.png" alt="Visa">
+                    </div>
+                </div>
+
+                <div class="payment-method" data-method="paypal">
+                    <input type="radio" id="radio_paypal" name="payment_method" value="PayPal">
+                    <label for="radio_paypal">PayPal</label>
+                    <div class="payment-logos">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal_logo_new.svg" alt="PayPal">
+                    </div>
+                </div>
+                
+                <div class="payment-method" data-method="bank_transfer">
+                    <input type="radio" id="radio_bank_transfer" name="payment_method" value="Sofortüberweisung (Bank)">
+                    <label for="radio_bank_transfer">Sofortüberweisung (Simuliert)</label>
+                    <div class="payment-logos">
+                        </div>
+                </div>
+                
+                <div class="payment-method" data-method="invoice">
+                    <input type="radio" id="radio_invoice" name="payment_method" value="Rechnung">
+                    <label for="radio_invoice">Kauf auf Rechnung (Bonität vorausgesetzt)</label>
+                </div>
+                
+                <p id="payment-error" style="color: red; margin-top: 15px; display: none;">Bitte wählen Sie eine Zahlungsmethode.</p>
+                
+                <div class="navigation-buttons">
+                    <button class="back-button" onclick="window.location.href='travel.html'">← Zurück zu Daten</button>
+                    <button class="pay-button" id="pay-button" onclick="processPayment()" disabled>
+                        Jetzt bezahlen (0,00 € Brutto)
+                    </button>
+                </div>
+                
+            </div>
+            
+            <div class="summary-box" id="cart-summary-display">
+                <h2>Ihre Bestellung</h2>
+                <p><strong>Tickets (Netto):</strong> <span id="summary-tickets-netto"></span></p>
+                <p><strong>Gebühr (Netto):</strong> <span id="summary-fee-netto"></span></p>
+                <p><strong>19% MwSt.:</strong> <span id="summary-vat-amount"></span></p>
+                <hr style="border: 1px dotted #333; margin: 10px 0;">
+                <div class="summary-total">
+                    <p>Gesamt Brutto:</p>
+                    <p><span id="summary-total-brutto"></span></p>
+                </div>
+            </div>
+            
+        </div>
+        
+
+    </main>
+    
+    <div id="bank-auth-overlay" style="display: none;">
+        </div>
+    
+    <script src="banking_simulation.js"></script> 
+    
+    <script>
+        const VAT_RATE = 0.19;
+        let totalBruttoGlobal = 0.00; // Globaler Bruttobetrag
+        
+        /**
+         * Formatiert den Betrag als Währung.
+         */
+        function formatCurrency(amount) {
+            return parseFloat(amount).toFixed(2).replace('.', ',') + ' €';
+        }
+
+        /**
+         * Lädt Daten aus dem Session Storage und aktualisiert die Zusammenfassung.
+         */
+        function loadSummary() {
+            const ticketsData = JSON.parse(sessionStorage.getItem('ticketsData'));
+            const totalNetto = parseFloat(sessionStorage.getItem('totalNetto'));
+
+            if (ticketsData && !isNaN(totalNetto)) {
+                const subtotalNetto = ticketsData.totalNetPriceTickets;
+                const handlingFeeNetto = ticketsData.handlingFeeNetto;
+                totalBruttoGlobal = totalNetto * (1 + VAT_RATE);
+                const vatAmount = totalBruttoGlobal - totalNetto;
+
+                // Fülle die Zusammenfassung
+                document.getElementById('summary-tickets-netto').textContent = formatCurrency(subtotalNetto);
+                document.getElementById('summary-fee-netto').textContent = formatCurrency(handlingFeeNetto);
+                document.getElementById('summary-vat-amount').textContent = formatCurrency(vatAmount);
+                document.getElementById('summary-total-brutto').textContent = formatCurrency(totalBruttoGlobal);
+                
+                // Aktualisiere den Button-Text
+                const payButton = document.getElementById('pay-button');
+                payButton.textContent = `Jetzt bezahlen (${formatCurrency(totalBruttoGlobal)} Brutto)`;
+                
+            } else {
+                 document.getElementById('cart-summary-display').innerHTML = '<p style="color: red;">Fehler beim Laden der Warenkorbdaten. Bitte gehen Sie zurück zu den Tickets.</p>';
+                 document.getElementById('pay-button').disabled = true;
+            }
+        }
+        
+        /**
+         * Verwaltet die Auswahl der Zahlungsmethode.
+         */
+        document.querySelectorAll('.payment-method').forEach(methodDiv => {
+            methodDiv.addEventListener('click', () => {
+                // Radio Button markieren
+                const radio = methodDiv.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Visuelle Auswahl aktualisieren
+                document.querySelectorAll('.payment-method').forEach(div => {
+                    div.classList.remove('selected');
+                });
+                methodDiv.classList.add('selected');
+                
+                // Button freischalten
+                document.getElementById('pay-button').disabled = false;
+                document.getElementById('payment-error').style.display = 'none';
+            });
+        });
+
+
+        /**
+         * Startet den Zahlungsprozess basierend auf der Auswahl.
+         */
+        async function processPayment() {
+            const selectedRadio = document.querySelector('input[name="payment_method"]:checked');
+            if (!selectedRadio) {
+                document.getElementById('payment-error').style.display = 'block';
+                return;
+            }
+
+            const paymentMethod = selectedRadio.value;
+            const methodId = selectedRadio.parentNode.getAttribute('data-method');
+
+            sessionStorage.setItem('paymentMethod', paymentMethod);
+
+            // Deaktiviere den Button während der Verarbeitung
+            const payButton = document.getElementById('pay-button');
+            payButton.disabled = true;
+            payButton.textContent = 'Verarbeitung...';
+
+            let paymentSuccessful = false;
+            
+            switch (methodId) {
+                case 'bank_transfer':
+                    // Verwende die simulierte Bank-Auth Funktion
+                    try {
+                        // totalBruttoGlobal wird zu einem String mit Komma formatiert übergeben
+                        paymentSuccessful = await openBankAuthModal(formatCurrency(totalBruttoGlobal));
+                    } catch (e) {
+                        console.error("Bank-Auth-Fehler:", e);
+                        paymentSuccessful = false;
+                    }
+                    break;
+                    
+                case 'credit_card':
+                case 'paypal':
+                case 'invoice':
+                default:
+                    // Simuliere eine sofortige Erfolgsmeldung für alle anderen Methoden
+                    await new Promise(resolve => setTimeout(resolve, 1500)); // 1.5 Sekunden warten
+                    paymentSuccessful = true; 
+                    break;
+            }
+
+
+            if (paymentSuccessful) {
+                // Erfolgreiche Zahlung: Weiter zur Bestätigungsseite
+                alert(`Zahlung mit ${paymentMethod} erfolgreich!`);
+                window.location.href = 'order_confirmation.html';
+            } else {
+                // Fehler oder Abbruch
+                alert(`Zahlung mit ${paymentMethod} fehlgeschlagen oder abgebrochen. Bitte versuchen Sie es erneut.`);
+                payButton.disabled = false;
+                payButton.textContent = `Jetzt bezahlen (${formatCurrency(totalBruttoGlobal)} Brutto)`;
+            }
+        }
+
+        // Initialisierung beim Laden der Seite
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSummary();
+            // Stellt sicher, dass die Klicks auf die Container auch den Radio Button markieren
+            document.querySelectorAll('.payment-method').forEach(div => {
+                div.onclick = function() {
+                    this.querySelector('input[type="radio"]').checked = true;
+                    // Manuell die Klasse setzen, da das 'click' Event nicht immer die 'change' des Radios auslöst
+                    document.querySelectorAll('.payment-method').forEach(d => d.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('pay-button').disabled = false;
+                    document.getElementById('payment-error').style.display = 'none';
+                };
+            });
+        });
+    </script>
+</body>
+</html>

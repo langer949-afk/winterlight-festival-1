@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡️ WINTERLIGHT FESTIVAL - GALERIE ⚡️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Neon & Base Styling (Wie im Line-up) */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #050a10;
+            --text-light: #f0f8ff;
+            --card-bg: #1a2a40;
+            --highlight-yellow: #fff8a0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background-color: #000;
+            padding: 30px 0;
+            border-bottom: 5px solid var(--neon-blue);
+            text-align: center;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5em; 
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px var(--neon-pink), 0 0 40px rgba(255, 0, 255, 0.7);
+            margin: 0;
+            letter-spacing: 8px; 
+        }
+
+        /* --- GALERIE LAYOUT --- */
+        .gallery-container {
+            max-width: 1300px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: grid;
+            /* Definiert das Grid-Layout: Standardmäßig 3 Spalten */
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            /* Verstärkter Schatten beim Hover */
+            box-shadow: 0 0 25px var(--neon-blue), 0 0 40px rgba(0, 240, 255, 0.3);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 300px; /* Feste Höhe für einheitliche Kacheln */
+            object-fit: cover; /* Bilder decken die Fläche ab, ohne verzerrt zu werden */
+            display: block;
+            transition: opacity 0.3s;
+            border-radius: 10px;
+        }
+        
+        /* --- NEON-EFFEKT & ÜBERLAGERUNG --- */
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: 10px;
+            /* Neon-Rand, der standardmäßig leicht leuchtet */
+            border: 3px solid rgba(0, 240, 255, 0.2);
+            box-shadow: inset 0 0 5px rgba(0, 240, 255, 0.1);
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+            /* Intensives Leuchten beim Hover */
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue), inset 0 0 15px var(--neon-blue);
+        }
+
+        .image-caption {
+            color: var(--highlight-yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            text-align: center;
+            text-shadow: 0 0 10px var(--highlight-yellow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .gallery-item:hover .image-caption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Footer und Disclaimer Styling */
+        footer {
+            background-color: #000;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 2px solid #333;
+            margin-top: 50px;
+        }
+        
+        .legal-disclaimer {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .legal-links a {
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            margin: 0 15px;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+        
+        .legal-links a:hover {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+        
+        /* Anpassung für kleinere Bildschirme (Mobile) */
+        @media (max-width: 600px) {
+            .gallery-container {
+                grid-template-columns: 1fr; /* Nur eine Spalte auf sehr kleinen Geräten */
+                gap: 15px;
+            }
+            h1 {
+                font-size: 2.5em;
+                letter-spacing: 5px; 
+            }
+            .gallery-item img {
+                height: 250px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <h1>⚡️ FESTIVAL GALERIE ⚡️</h1>
+        <p style="color: var(--neon-blue); font-size: 1.2em; margin-top: 5px;">EIN RÜCKBLICK AUF DIE BESTEN MOMENTE</p>
+    </header>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="index.html" style="
+            display: inline-block;
+            padding: 12px 25px;
+            border: 2px solid var(--neon-pink); 
+            background-color: rgba(255, 0, 255, 0.1);
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.5);
+            font-size: 1.1em;
+        ">
+            ⬅️ ZURÜCK ZUR STARTSEITE
+        </a>
+    </div>
+    
+    <main class="gallery-container">
+        
+        <div class="gallery-item">
+            <img src="img/mainstage_night.jpg" alt="Hauptbühne in der Nacht">
+            <div class="gallery-overlay">
+                <span class="image-caption">Hauptbühne 2024</span>
+            </div>
+        </div>
+        
+        <div class="gallery-item">
+            <img src="img/crowd_light.jpg" alt="Menge mit Laserlicht">
+            <div class="gallery-overlay">
+                <span class="image-caption">Die Menge und Laser</span>
+            </div>
+        </div>
+        
+        <div class="gallery-item">
+            <img src="img/fireworks_final.jpg" alt="Abschlussfeuerwerk">
+            <div class="gallery-overlay">
+                <span class="image-caption">Grand Finale Feuerwerk</span>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <img src="img/techno_stage.jpg" alt="Techno Stage Beleuchtung">
+            <div class="gallery-overlay">
+                <span class="image-caption">Techno Eisbrecher</span>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <img src="img/dj_close.jpg" alt="DJ von nahe auf der Bühne">
+            <div class="gallery-overlay">
+                <span class="image-caption">Im Fokus</span>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <img src="img/winter_deco.jpg" alt="Winterliche Dekoration und Lichter">
+            <div class="gallery-overlay">
+                <span class="image-caption">Winterliche Dekoration</span>
+            </div>
+        </div>
+        
+        </main>
+    
+    <footer>
+        <div class="legal-disclaimer">
+            Alle Fotos und Angaben (insbesondere Line-up, Slots) sind **ohne Gewähr** und können sich jederzeit ändern. Es gelten die Festival-AGB.
+        </div>
+        <div class="legal-links">
+            <a href="legal.html">LEGAL / IMPRESSUM</a>
+            <a href="agbs.html">AGB</a>
+        </div>
+    </footer>
+</body>
+</html>

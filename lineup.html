@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡️ WINTERLIGHT FESTIVAL - MEGA-LINE-UP 2025 ⚡️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Neon & Base Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #050a10;
+            --text-light: #f0f8ff;
+            --card-bg: #1a2a40;
+            --highlight-yellow: #fff8a0;
+            /* STAGE COLORS */
+            --stage-hardstyle: #ff9900; 
+            --stage-hardcore: #ff0000; 
+            --stage-edm: #00f0ff; 
+            --stage-techno: #ff00ff; 
+            --stage-trance: #00ff88; 
+            --stage-meet: #fff8a0; 
+            --special-color: #ff4500; 
+            --headliner-glow: rgba(255, 240, 0, 0.7);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* HEADER & NAVIGATION (Beibehalten) */
+        header {
+            background-color: #000;
+            padding: 30px 0;
+            border-bottom: 5px solid var(--neon-blue);
+            text-align: center;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5em; 
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px var(--neon-pink), 0 0 40px rgba(255, 0, 255, 0.7);
+            margin: 0;
+            letter-spacing: 8px; 
+            animation: flicker 1s infinite alternate;
+        }
+        
+        h2 {
+             font-family: 'Orbitron', sans-serif;
+             color: var(--neon-blue); 
+             text-shadow: 0 0 10px var(--neon-blue);
+             font-size: 2.5em;
+             margin-top: 50px;
+             padding-bottom: 10px;
+             border-bottom: 3px solid #333;
+        }
+        
+        /* === Filter Buttons Style === */
+        .filter-container {
+            margin: 20px auto 0 auto;
+            max-width: 1200px;
+            display: flex;
+            justify-content: center; 
+            gap: 15px; 
+            padding: 0 20px;
+        }
+        
+        .filter-button {
+            padding: 12px 25px;
+            border: 2px solid var(--neon-blue);
+            background-color: rgba(0, 240, 255, 0.1);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+            font-size: 1.1em;
+            text-decoration: none; /* Für den Navigationsbutton */
+        }
+        
+        .filter-button:hover {
+            background-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        
+        .filter-button.active {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            text-shadow: none;
+        }
+
+        /* === TAGES-SEKTIONEN === */
+        .day-section {
+            display: none; 
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .day-section.active {
+            display: block; 
+        }
+
+        /* --- AKKORDEON / SCHUBLADEN STYLING (Unverändert) --- */
+        .accordion-container {
+            margin-top: 30px;
+            padding: 0; 
+        }
+        
+        .accordion-item {
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .accordion-header {
+            padding: 20px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-icon {
+            font-size: 0.8em;
+            transition: transform 0.3s;
+        }
+        
+        .accordion-header.active .accordion-icon {
+            transform: rotate(90deg);
+        }
+
+        .header-edm { background-color: rgba(0, 240, 255, 0.2); border-left: 8px solid var(--stage-edm); color: var(--stage-edm); }
+        .header-techno { background-color: rgba(255, 0, 255, 0.2); border-left: 8px solid var(--stage-techno); color: var(--stage-techno); }
+        .header-trance { background-color: rgba(0, 255, 136, 0.2); border-left: 8px solid var(--stage-trance); color: var(--stage-trance); }
+        .header-hardstyle { background-color: rgba(255, 153, 0, 0.2); border-left: 8px solid var(--stage-hardstyle); color: var(--stage-hardstyle); }
+        .header-hardcore { background-color: rgba(255, 0, 0, 0.2); border-left: 8px solid var(--stage-hardcore); color: var(--stage-hardcore); }
+
+        .accordion-content {
+            background-color: var(--card-bg);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            padding: 0 20px;
+        }
+
+        .accordion-content.active {
+            padding: 20px;
+            max-height: 2000px; 
+        }
+        
+        /* Lineup Cards inside Accordion */
+        .lineup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px dashed #333;
+        }
+        
+        .lineup-item:last-child {
+            border-bottom: none;
+        }
+        
+        .artist-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            cursor: pointer; 
+            position: relative;
+            z-index: 10; 
+        }
+
+        .artist-name:hover {
+            color: var(--highlight-yellow);
+        }
+
+        /* --- TOOLTIP STYLING (RECHTS) --- */
+        .bio-tooltip {
+            visibility: hidden;
+            background-color: rgba(0, 0, 0, 0.95);
+            color: var(--text-light);
+            text-align: left;
+            border-radius: 6px;
+            padding: 12px; 
+            position: absolute;
+            z-index: 50; 
+            
+            /* NEUE GRÖSSERE BREITE */
+            width: 350px; 
+            
+            /* Tiefe Positionierung beibehalten, um Überschneidungen zu vermeiden */
+            top: 70%; 
+            /* Etwas weiter nach rechts verschieben */
+            left: calc(100% + 20px); 
+            
+            /* Zentrierung des Tooltip-Pfeils (wieder auf 50% der Box) */
+            transform: translateY(-50%); 
+            
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+            
+            font-size: 0.85em; 
+            line-height: 1.4;
+        }
+
+        /* KLICK-KLASSE: Zeigt das Tooltip aktiv an */
+        .bio-tooltip.active-bio {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .bio-tooltip::before {
+            content: "";
+            position: absolute;
+            /* Passt die Pfeil-Position an die neue top: 70% an */
+            top: calc(50% + 10px); 
+            left: -16px; 
+            margin-top: -8px;
+            border-width: 8px;
+            border-style: solid;
+            border-color: transparent var(--neon-blue) transparent transparent; 
+        }
+        /* --- ENDE TOOLTIP STYLING --- */
+
+        .headliner-tag {
+            color: var(--highlight-yellow);
+            font-size: 0.9em;
+            margin-left: 10px;
+            text-shadow: 0 0 5px var(--highlight-yellow);
+        }
+
+        .meet-greet-tag {
+            color: var(--stage-meet);
+            font-size: 0.9em;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        /* === Spezial Button Styling === */
+        #special-button {
+            padding: 15px 30px;
+            border: 3px solid var(--special-color);
+            background-color: rgba(255, 69, 0, 0.2);
+            color: var(--special-color);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.8);
+            font-size: 1.4em;
+            margin-top: 40px;
+            display: block; 
+            width: 80%; 
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        #special-button:hover {
+            background-color: rgba(255, 69, 0, 0.4);
+            box-shadow: 0 0 25px var(--special-color);
+        }
+        
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+                box-shadow: 0 0 10px var(--special-color);
+            }
+            to {
+                transform: scale(1.02);
+                box-shadow: 0 0 20px var(--special-color);
+            }
+        }
+        
+        /* Footer und Disclaimer Styling (Inline im Footer) */
+        
+        /* ... weiteres Overlay Styling ... */
+
+    </style>
+</head>
+<body>
+    
+    <header>
+        <h1>⚡️ WINTERLIGHT FESTIVAL 2025 ⚡️</h1>
+        <p class="header-subtitle">DAS ALL-STAR MEGA-LINE-UP. Weihnachten wird zur größten Party des Jahres!</p>
+    </header>
+    
+    <main>
+        
+        <div class="filter-container" id="day-filters">
+            <button class="filter-button active" data-day="day1">Tag 1: Mittwoch, 24.12.</button>
+            <button class="filter-button" data-day="day2">Tag 2: Donnerstag, 25.12.</button>
+            <button class="filter-button" data-day="day3">Tag 3: Freitag, 26.12.</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 25px; margin-bottom: 10px;">
+            <a href="index.html" class="filter-button" style="border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 8px rgba(255, 0, 255, 0.5); margin-right: 0;">
+                ⬅️ ZURÜCK ZUR STARTSEITE
+            </a>
+        </div>
+        
+        <div style="background-color: rgba(0, 240, 255, 0.1); border: 1px solid var(--neon-blue); padding: 15px; border-radius: 8px; margin-top: 20px; margin: 20px auto; max-width: 1200px;">
+            <p style="color: var(--neon-blue); font-weight: bold; margin: 0;">
+                📢 **NEU:** Klicken Sie auf einen DJ-Namen, um dessen Biografie zu sehen! (Klicken Sie erneut zum Schließen)
+            </p>
+        </div>
+
+        
+        <section id="day1" class="day-section active">
+            <h2>Mittwoch, 24.12.2025 - Heiligabend-Eröffnung (17:00 - 04:00 Uhr)</h2>
+            <div class="accordion-container">
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-edm" data-target="edm1">
+                        EDM Eispalast <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="edm1" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                David Guetta <span class="headliner-tag">HEADLINER</span>
+                                <span class="bio-tooltip">Der französische Superstar definiert EDM und Pop-Crossover neu. Er liefert Big-Room-Hymnen und den "Future Rave" Sound.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Oliver Heldens 
+                                <span class="bio-tooltip">Einer der führenden Köpfe des Future House, bekannt für funky Basslines und seinen innovativen Hi-Lo-Alias.</span>
+                            </div>
+                            <span class="time-slot-small">22:30 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Steve Aoki <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der amerikanische Showman des Electro House und Trap, berüchtigt für seine Tortenwürfe und energiegeladenen Auftritte.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 22:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Pretty Pink (DE)
+                                <span class="bio-tooltip">Die deutsche Deep House und Melodic House DJane und Produzentin. Perfekt für das stimmungsvolle Warm-up.</span>
+                            </div>
+                            <span class="time-slot-small">18:00 - 21:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header header-techno" data-target="techno1">
+                        Techno Eisbrecher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="techno1" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Charlotte de Witte <span class="headliner-tag">CLOSING!</span>
+                                <span class="bio-tooltip">Die belgische Techno-Königin. Ihr Sound ist schnell, hart und hypnotisch (Hard/Industrial Techno).</span>
+                            </div>
+                            <span class="time-slot-small">02:00 - 04:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Reinier Zonneveld
+                                <span class="bio-tooltip">Live-Act-Master des Acid Techno. Er ist bekannt für improvisierte, explosive Sets mit Live-Equipment.</span>
+                            </div>
+                            <span class="time-slot-small">00:30 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Anfisa Letyago <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Neapolitanische Power-Frau, die eine Mischung aus Techno, House und Electro mit viel Seele liefert.</span>
+                            </div>
+                            <span class="time-slot-small">23:00 - 00:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Marika Rossa
+                                <span class="bio-tooltip">Ukrainische DJane, die für ihren knallharten, treibenden Schranz und Hard Techno bekannt ist.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 23:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-trance" data-target="trance1">
+                        Trance Schneesturm <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="trance1" class="accordion-content">
+                         <div class="lineup-item">
+                            <div class="artist-name">
+                                Armin van Buuren <span class="headliner-tag">MEGA ACT</span>
+                                <span class="bio-tooltip">Der "König des Trance" (A State of Trance). Seine uplifting und progressive Trance-Hymnen sind legendär.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Vini Vici
+                                <span class="bio-tooltip">Das israelische Duo, das Psytrance auf die großen EDM-Bühnen brachte. Bekannt für seinen energetischen, tribalen Sound.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 01:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Aetheria (UK) <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Aufstrebender Star im Progressive und Deep Trance, bekannt für melancholische Melodien und cineastische Soundlandschaften.</span>
+                            </div>
+                            <span class="time-slot-small">20:30 - 22:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardstyle" data-target="hardstyle1">
+                        Hardstyle Gletscher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardstyle1" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Radical Redemption <span class="headliner-tag">RAW!</span>
+                                <span class="bio-tooltip">Einer der härtesten Rawstyle-Produzenten. Seine Musik ist dunkel, aggressiv und basslastig.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Noise Controllers
+                                <span class="bio-tooltip">Veteran-Duo des Hardstyle, bekannt für ihren melodischen, euphorischen Sound und Klassiker.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                D-Sturb <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Raw Hardstyle-Star, der für seine kraftvollen Kicks und epischen Vocals in seinen Sets bekannt ist.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 22:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardcore" data-target="hardcore1">
+                        Hardcore Eisfestung <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardcore1" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Miss K8
+                                <span class="bio-tooltip">Die ukrainische "Goddess of Hardcore". Spielt überwiegend Mainstream und Uptempo Hardcore.</span>
+                            </div>
+                            <span class="time-slot-small">02:00 - 04:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Deadly Guns
+                                <span class="bio-tooltip">Einer der Pioniere des Frenchcore/Uptempo-Crossovers mit verrücktem Tempo und Industrial-Einflüssen.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Anime <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Italienische DJane, die für ihren Industrial Hardcore Stil mit schnellen Kicks und dunklen Melodien bekannt ist.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+        
+        <section id="day2" class="day-section">
+            <h2>Donnerstag, 25.12.2025 - Festival Prime Time (10:00 - 04:00 Uhr)</h2>
+            <div class="accordion-container">
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-edm" data-target="edm2">
+                        EDM Eispalast <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="edm2" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Martin Garrix <span class="headliner-tag">CLOSING!</span>
+                                <span class="bio-tooltip">Der progressive und Big Room Titan. Einer der jüngsten und erfolgreichsten Headliner weltweit.</span>
+                            </div>
+                            <span class="time-slot-small">02:00 - 04:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Dimitri Vegas & Like Mike
+                                <span class="bio-tooltip">Das griechisch-belgische Duo, bekannt für ihre Big Room Drops und energiegeladenen Vocals.</span>
+                            </div>
+                            <span class="time-slot-small">00:30 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Afrojack <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der niederländische DJ, der Hip-Hop, Pop und EDM mit seinem einzigartigen Electro-House Sound verschmilzt.</span>
+                            </div>
+                            <span class="time-slot-small">23:00 - 00:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Topic
+                                <span class="bio-tooltip">Deutscher Producer, der mit seinen melancholischen Dance-Pop-Hits (Slap House) weltweit Erfolge feiert.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 23:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Alle Farben (DE)
+                                <span class="bio-tooltip">Berliner DJ, bekannt für seinen entspannten, melodischen Deep House, perfekt für sonnige Nachmittage.</span>
+                            </div>
+                            <span class="time-slot-small">17:00 - 21:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Daydreamer Session
+                                <span class="bio-tooltip">Lokaler Support für chillige House und Ambient Sounds zum Einstieg.</span>
+                            </div>
+                            <span class="time-slot-small">10:00 - 17:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-techno" data-target="techno2">
+                        Techno Eisbrecher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="techno2" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Adam Beyer <span class="headliner-tag">DRUMCODE</span>
+                                <span class="bio-tooltip">Der schwedische Drumcode-Gründer, bekannt für seinen treibenden, puren 'Warehouse' Techno.</span>
+                            </div>
+                            <span class="time-slot-small">01:00 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Amelie Lens
+                                <span class="bio-tooltip">Belgische Techno-DJane, bekannt für schnelle Tempi, rollende Basslines und ihren Label LENSKE.</span>
+                            </div>
+                            <span class="time-slot-small">23:30 - 01:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Sven Väth <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der deutsche "Papa Sven" und Techno-Legende. Spielt lange, spirituelle Sets aus House und Techno.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 23:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Monika Kruse
+                                <span class="bio-tooltip">Die Münchner Ikone des Techno. Sie bringt Groove, Energie und politische Botschaften auf den Dancefloor.</span>
+                            </div>
+                            <span class="time-slot-small">18:00 - 21:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Chris Liebing
+                                <span class="bio-tooltip">Pionier des deutschen Hard Techno, der sich heute auf einen futuristischen, dunklen, treibenden Sound konzentriert.</span>
+                            </div>
+                            <span class="time-slot-small">14:00 - 18:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-trance" data-target="trance2">
+                        Trance Schneesturm <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="trance2" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Paul van Dyk <span class="headliner-tag">LEGEND</span>
+                                <span class="bio-tooltip">Deutscher Trance-Pionier. Sein Stil ist melodisch, euphorisierend und beeinflusste Generationen.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                         <div class="lineup-item">
+                            <div class="artist-name">
+                                Neelix <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der führende Progressive Psytrance Künstler Deutschlands, bekannt für seinen einzigartigen Offbeat-Sound.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Markus Schulz
+                                <span class="bio-tooltip">Der Maestro des 'Coldharbour' Sounds. Seine Musik ist dark, progressive und cinematic Trance.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 22:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Cosmic Gate
+                                <span class="bio-tooltip">Das deutsche Trance-Duo mit über 20 Jahren Erfahrung, das Progressive und Uplifting Trance vereint.</span>
+                            </div>
+                            <span class="time-slot-small">18:00 - 20:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Aly & Fila
+                                <span class="bio-tooltip">Das ägyptische Duo, das für reinen, klassischen Uplifting Trance mit orientalischen Einflüssen steht.</span>
+                            </div>
+                            <span class="time-slot-small">16:00 - 18:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardstyle" data-target="hardstyle2">
+                        Hardstyle Gletscher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardstyle2" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Headhunterz <span class="headliner-tag">MEGA ACT!</span>
+                                <span class="bio-tooltip">Der bekannteste Name im Hardstyle. Er verbindet melodischen Hardstyle mit Big Room Einflüssen.</span>
+                            </div>
+                            <span class="time-slot-small">01:00 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Sub Zero Project
+                                <span class="bio-tooltip">Das junge Duo, das Hardstyle durch Raw Kicks und filmische Sounddesigns revolutioniert hat.</span>
+                            </div>
+                            <span class="time-slot-small">23:30 - 01:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                B-Front
+                                <span class="bio-tooltip">Master des "Dark Hardstyle", bekannt für tiefe Basslines und atmosphärische Klanglandschaften.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 23:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Coone <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Belgischer Hardstyle-Künstler mit einem starken Fokus auf energiegeladenen und euphorischen Sound.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 22:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Atmozfears
+                                <span class="bio-tooltip">Hervorragender Produzent, der melodischen Hardstyle mit emotionalen Breaks perfektioniert.</span>
+                            </div>
+                            <span class="time-slot-small">18:00 - 20:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardcore" data-target="hardcore2">
+                        Hardcore Eisfestung <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardcore2" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Sefa
+                                <span class="bio-tooltip">Französischer Künstler, der Frenchcore mit klassischen, orchestralen Elementen kombiniert.</span>
+                            </div>
+                            <span class="time-slot-small">01:00 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Partyraiser <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der legendäre Uptempo-DJ. Sein Stil ist extrem schnell und hart, bekannt für seine energiegeladene Bühnenpräsenz.</span>
+                            </div>
+                            <span class="time-slot-small">23:00 - 01:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Dr. Peacock
+                                <span class="bio-tooltip">Der Frenchcore-Export aus Holland. Spielt Geschwindigkeiten jenseits der 200 BPM.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 23:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Destructive Tendencies
+                                <span class="bio-tooltip">Britisches Trio, das klassischen Hardcore mit modernen, harten Elementen vereint.</span>
+                            </div>
+                            <span class="time-slot-small">19:00 - 21:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <section id="day3" class="day-section">
+            <h2>Freitag, 26.12.2025 - Grand Finale (11:00 - 05:00 Uhr)</h2>
+            <div class="accordion-container">
+                
+                 <div class="accordion-item">
+                    <div class="accordion-header header-edm" data-target="edm3">
+                        EDM Eispalast <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="edm3" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Timmy Trumpet <span class="headliner-tag">THE SHOW!</span>
+                                <span class="bio-tooltip">Der australische Star, der Big Room, Psytrance und Jazz (Trompete!) zu einer unvergleichlichen Show mischt.</span>
+                            </div>
+                            <span class="time-slot-small">01:00 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Alok
+                                <span class="bio-tooltip">Brasilianischer Superstar des Brazilian Bass und Deep House. Er dominiert die südamerikanische Szene.</span>
+                            </div>
+                            <span class="time-slot-small">23:30 - 01:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                W&W <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Niederländisches Duo, das von Trance zu Big Room wechselte und für energiegeladene Sets bekannt ist.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 23:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Hardwell
+                                <span class="bio-tooltip">Der Big-Room-Titan ist zurück! Sein Sound ist massiv, hart und perfekt für eine Festival-Hauptbühne.</span>
+                            </div>
+                            <span class="time-slot-small">19:00 - 22:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                EDX
+                                <span class="bio-tooltip">Schweizer DJ und Produzent, einer der Pioniere des Deep House und Indie Dance.</span>
+                            </div>
+                            <span class="time-slot-small">15:00 - 19:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Morning House Session
+                                <span class="bio-tooltip">Lokale DJs spielen entspannten House zum Öffnen des Festivals.</span>
+                            </div>
+                            <span class="time-slot-small">11:00 - 15:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header header-techno" data-target="techno3">
+                        Techno Eisbrecher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="techno3" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Richie Hawtin <span class="headliner-tag">FINAL CLOSING!</span>
+                                <span class="bio-tooltip">Die kanadische Minimal-Ikone. Seine Sets sind experimentell, tief und hochtechnologisch (Plastikman).</span>
+                            </div>
+                            <span class="time-slot-small">03:00 - 05:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Nina Kraviz
+                                <span class="bio-tooltip">Die sibirische Künstlerin mischt säurehaltigen, rohen House und Techno mit einem einzigartigen, trippigen Stil.</span>
+                            </div>
+                            <span class="time-slot-small">01:30 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Boris Brejcha <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der maskierte König des "High-Tech Minimal". Sein Sound ist melodisch, groovig und völlig einzigartig.</span>
+                            </div>
+                            <span class="time-slot-small">23:00 - 01:30</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Stephan Bodzin
+                                <span class="bio-tooltip">Der deutsche Live-Act-Master. Seine Sets sind rein melodischer Techno mit hypnotischen Bässen.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 23:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Lilly Palmer
+                                <span class="bio-tooltip">Die deutsche DJane liefert knallharten, treibenden, aber melodischen Peak-Time-Techno.</span>
+                            </div>
+                            <span class="time-slot-small">17:00 - 20:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-trance" data-target="trance3">
+                        Trance Schneesturm <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="trance3" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Infected Mushroom
+                                <span class="bio-tooltip">Das israelische Duo, Pioniere des Psychedelic Trance, bekannt für ihren Hybrid aus Rock und elektronischer Musik.</span>
+                            </div>
+                            <span class="time-slot-small">01:00 - 03:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Astrix
+                                <span class="bio-tooltip">Einer der weltweit führenden Psytrance-Acts, bekannt für seinen harten, energetischen Full-On-Sound.</span>
+                            </div>
+                            <span class="time-slot-small">23:00 - 01:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Giuseppe Ottaviani <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Italienischer Trance-Produzent und Live-Act. Er steht für reinen, euphorischen Uplifting Trance.</span>
+                            </div>
+                            <span class="time-slot-small">21:00 - 23:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Solarstone
+                                <span class="bio-tooltip">Britischer DJ und Produzent, die Speerspitze der Pure Trance Bewegung.</span>
+                            </div>
+                            <span class="time-slot-small">18:00 - 21:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardstyle" data-target="hardstyle3">
+                        Hardstyle Gletscher <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardstyle3" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                D-Block & S-te-Fan <span class="headliner-tag">CLOSING!</span>
+                                <span class="bio-tooltip">Das ikonische Duo, bekannt für ihre epischen, euphorischen Hardstyle-Hymnen und Sound-Design.</span>
+                            </div>
+                            <span class="time-slot-small">02:00 - 04:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Ran-D
+                                <span class="bio-tooltip">Führender Raw Hardstyle-Act, dessen Sets oft von Film-Trailern und dunklen Vocals begleitet werden.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Brennan Heart <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Der "Mr. I Am Hardstyle". Sein Stil ist melodisch, anthematisch und sehr publikumsorientiert.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Wildstylez
+                                <span class="bio-tooltip">Einer der Gründer des modernen Hardstyle, bekannt für seine melodischen und hochklassigen Produktionen.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 22:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <div class="accordion-header header-hardcore" data-target="hardcore3">
+                        Hardcore Eisfestung <span class="accordion-icon">▶</span>
+                    </div>
+                    <div id="hardcore3" class="accordion-content">
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Angerfist <span class="headliner-tag">FINALE!</span>
+                                <span class="bio-tooltip">Der maskierte Hardcore-Veteran und die unbestrittene Nummer 1 des Mainstream Hardcore.</span>
+                            </div>
+                            <span class="time-slot-small">00:00 - 02:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Spitnoise
+                                <span class="bio-tooltip">Ein führender Act im Uptempo Hardcore, der für seine Geschwindigkeit und brutalen Kicks bekannt ist.</span>
+                            </div>
+                            <span class="time-slot-small">02:00 - 04:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                Sub Sonik
+                                <span class="bio-tooltip">Meister des Raw Hardstyle mit extrem dunklen und aggressiven Elementen.</span>
+                            </div>
+                            <span class="time-slot-small">22:00 - 00:00</span>
+                        </div>
+                        <div class="lineup-item">
+                            <div class="artist-name">
+                                N-Vitral <span class="meet-greet-tag">M&G!</span>
+                                <span class="bio-tooltip">Hardcore-DJ mit einem Industrial- und harten Gabber-Sound, der oft bei 180+ BPM spielt.</span>
+                            </div>
+                            <span class="time-slot-small">20:00 - 22:00</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <button id="special-button">DREIFACHES S P E Z I A L !</button>
+
+        </section>
+        
+        <p style="text-align: center; color: #777; margin-top: 50px; font-size: 1.1em;">
+            Dies ist das ultimative Festival-Line-up für die Weihnachtsfeiertage.
+        </p>
+
+    </main>
+    
+    <div id="special-overlay" class="special-overlay">
+        <div class="special-content">
+            <span class="close-button" onclick="closeSpecial()">✖</span>
+            <div id="firework-container" class="firework-container">
+                </div>
+            <p style="color: var(--neon-blue); font-size: 1.5em; font-family: 'Orbitron', sans-serif;">UNGLAUBLICHE SPEZIAL-ANKÜNDIGUNG:</p>
+            <h2 class="special-headline" id="special-dj1">CARL COX</h2>
+            <h2 class="special-headline" id="special-dj2">PAUL KALKBRENNER</h2>
+            <h2 class="special-headline" id="special-dj3" style="font-size: 3em; margin-top: 0;">& ALFRED HEINRICHS</h2>
+            <p style="color: #ccc; margin-top: 20px; font-size: 1.3em; font-weight: bold;">DIE DREI TECHNO-TITANEN GEMEINSAM AUF DER BÜHNE FÜR EIN EPISCHES B2B-FINALE!</p>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="legal-disclaimer" style="text-align: center; color: #aaa; font-size: 0.9em; padding-bottom: 10px;">
+            Alle Angaben (insbesondere Line-up, Slots) sind **ohne Gewähr** und können sich jederzeit ändern. Es gelten die Festival-AGB.
+        </div>
+        <div class="legal-links" style="text-align: center;">
+            <a href="legal.html" style="color: var(--neon-blue); text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 1em; margin: 0 15px; transition: color 0.3s, text-shadow 0.3s;">LEGAL / IMPRESSUM</a>
+            <a href="agbs.html" style="color: var(--neon-blue); text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 1em; margin: 0 15px; transition: color 0.3s, text-shadow 0.3s;">AGB</a>
+        </div>
+        <p style="text-align: center; color: #777; margin-top: 10px; font-size: 0.8em;">Ein Event der Winterlight Festival GmbH | Powered by Pure Hype.</p>
+    </footer>
+
+    <script>
+        // =======================================
+        // ELEMENT SELEKTOREN
+        // =======================================
+        const dayFilters = document.getElementById('day-filters');
+        const daySections = document.querySelectorAll('.day-section');
+        const filterButtons = document.querySelectorAll('.filter-button');
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        const artistNames = document.querySelectorAll('.artist-name');
+
+        // =======================================
+        // 1. TAG FILTER LOGIK
+        // =======================================
+
+        function showDay(dayId) {
+            daySections.forEach(section => {
+                section.classList.remove('active');
+                section.style.display = 'none';
+            });
+            
+            const targetSection = document.getElementById(dayId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                targetSection.style.display = 'block';
+
+                closeAllAccordions(targetSection);
+                activateFirstAccordionHeader(dayId);
+                closeAllActiveBios(); 
+            }
+        }
+        
+        function updateFilterButtons(activeButton) {
+            filterButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            activeButton.classList.add('active');
+        }
+
+        dayFilters.addEventListener('click', (event) => {
+            const button = event.target.closest('.filter-button');
+            if (button && button.tagName === 'BUTTON') {
+                const dayId = button.dataset.day;
+                showDay(dayId);
+                updateFilterButtons(button);
+            }
+        });
+
+
+        // =======================================
+        // 2. AKKORDEON / SCHUBLADEN LOGIK
+        // =======================================
+
+        function closeAllAccordions(container) {
+            container.querySelectorAll('.accordion-content').forEach(c => {
+                c.classList.remove('active');
+                c.style.maxHeight = null;
+            });
+            container.querySelectorAll('.accordion-header').forEach(h => {
+                h.classList.remove('active');
+            });
+        }
+        
+        function activateFirstAccordionHeader(dayId) {
+            const activeSection = document.getElementById(dayId);
+            if (activeSection) {
+                const firstHeader = activeSection.querySelector('.accordion-header');
+                if (firstHeader) {
+                    const targetId = firstHeader.getAttribute('data-target');
+                    const content = document.getElementById(targetId);
+                    
+                    content.classList.add('active');
+                    content.style.maxHeight = content.scrollHeight + "px"; 
+                    firstHeader.classList.add('active');
+                }
+            }
+        }
+
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const targetId = header.getAttribute('data-target');
+                const content = document.getElementById(targetId);
+                const isActive = content.classList.contains('active');
+                
+                const currentDaySection = header.closest('.day-section');
+                currentDaySection.querySelectorAll('.accordion-content').forEach(c => {
+                    c.classList.remove('active');
+                    c.style.maxHeight = null; 
+                });
+                currentDaySection.querySelectorAll('.accordion-header').forEach(h => {
+                    h.classList.remove('active');
+                });
+                
+                closeAllActiveBios();
+
+                if (!isActive) {
+                    content.classList.add('active');
+                    content.style.maxHeight = content.scrollHeight + "px"; 
+                    header.classList.add('active');
+                }
+            });
+        });
+
+
+        // =======================================
+        // 3. BIO-BOX KLICK-LOGIK
+        // =======================================
+        
+        function closeAllActiveBios(exceptBio = null) {
+            document.querySelectorAll('.bio-tooltip').forEach(bio => {
+                if (bio !== exceptBio) {
+                    bio.classList.remove('active-bio');
+                }
+            });
+        }
+
+        artistNames.forEach(artistNameElement => {
+            artistNameElement.addEventListener('click', (event) => {
+                event.stopPropagation(); 
+                
+                const bioTooltip = artistNameElement.querySelector('.bio-tooltip');
+                
+                if (bioTooltip) {
+                    const isActive = bioTooltip.classList.contains('active-bio');
+                    
+                    closeAllActiveBios(bioTooltip);
+                    
+                    if (isActive) {
+                        bioTooltip.classList.remove('active-bio');
+                    } else {
+                        bioTooltip.classList.add('active-bio');
+                    }
+                }
+            });
+        });
+        
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.artist-name') && !event.target.closest('.bio-tooltip')) {
+                closeAllActiveBios();
+            }
+        });
+
+
+        // =======================================
+        // 4. SPEZIAL-EFFEKT
+        // =======================================
+        
+        const specialButton = document.getElementById('special-button');
+        const specialOverlay = document.getElementById('special-overlay');
+        const fireworkContainer = document.getElementById('firework-container');
+        const dj1 = document.getElementById('special-dj1');
+        const dj2 = document.getElementById('special-dj2');
+        const dj3 = document.getElementById('special-dj3'); 
+
+        function generateFirework() {
+            fireworkContainer.innerHTML = ''; 
+            for (let i = 0; i < 4; i++) {
+                const fw = document.createElement('div');
+                fw.className = 'firework';
+                fw.style.top = `${Math.random() * 40 + 20}%`; 
+                fw.style.left = `${Math.random() * 80 + 10}%`; 
+                fireworkContainer.appendChild(fw);
+            }
+        }
+
+        function openSpecial() {
+            specialOverlay.classList.add('active');
+            dj1.classList.remove('reveal');
+            dj2.classList.remove('reveal');
+            dj3.classList.remove('reveal'); 
+            
+            generateFirework();
+
+            setTimeout(() => {
+                dj1.classList.add('reveal');
+            }, 1500);
+            
+            setTimeout(() => {
+                dj2.classList.add('reveal');
+            }, 2500);
+
+            setTimeout(() => {
+                dj3.classList.add('reveal');
+            }, 3500);
+        }
+
+        function closeSpecial() {
+            specialOverlay.classList.remove('active');
+            fireworkContainer.innerHTML = '';
+            dj1.classList.remove('reveal');
+            dj2.classList.remove('reveal');
+            dj3.classList.remove('reveal');
+        }
+
+        specialButton.addEventListener('click', openSpecial);
+        
+        // Initialisierung beim Laden (zeigt Tag 1 an und öffnet dessen ersten Accordion)
+        document.addEventListener('DOMContentLoaded', () => {
+            showDay('day1'); 
+        });
+    </script>
+</body>
+</html>

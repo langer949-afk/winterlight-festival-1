@@ -1,0 +1,369 @@
+/*
+ * ----------------------------------------------------
+ * WINTERLIGHT FESTIVAL - STYLING
+ * Datei: style.css
+ * ----------------------------------------------------
+ */
+
+/* **************** 1. VARIABLEN & GRUNDLAGEN **************** */
+
+:root {
+    /* Neon-Farben */
+    --neon-blue: #00f0ff;
+    --neon-pink: #ff00ff;
+    /* Hintergrund-Farben */
+    --bg-dark: #0a1420;
+    --text-light: #f0f8ff;
+    /* Fonts */
+    --font-display: 'Arial Black', sans-serif;
+    --font-body: 'Arial', sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    /* Winterlicher Hintergrund-Effekt */
+    background-image: 
+        radial-gradient(circle at top left, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at bottom right, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+    min-height: 100vh;
+}
+
+/* **************** 2. NEON EFFEKTE **************** */
+
+/* NEON Effekt Mixin für Text */
+.neon-text {
+    color: var(--neon-blue);
+    text-shadow: 
+        0 0 7px rgba(0, 240, 255, 0.8),
+        0 0 10px rgba(0, 240, 255, 0.6),
+        0 0 21px rgba(0, 240, 255, 0.4);
+}
+
+/* NEON Effekt Mixin für Box-Shadows (z.B. Timer oder Buttons) */
+.neon-box-shadow {
+    box-shadow: 
+        0 0 5px var(--neon-pink),
+        0 0 10px var(--neon-blue),
+        0 0 15px var(--neon-pink),
+        0 0 20px var(--neon-blue);
+}
+
+/* **************** 3. HEADER & NAVIGATION **************** */
+
+header {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px 0;
+    text-align: center;
+    border-bottom: 2px solid var(--neon-pink);
+}
+
+nav a {
+    color: var(--text-light);
+    text-decoration: none;
+    margin: 0 15px;
+    padding: 8px 12px;
+    font-weight: bold;
+    transition: color 0.3s, text-shadow 0.3s;
+}
+
+nav a:hover {
+    color: var(--neon-pink);
+    text-shadow: 0 0 8px var(--neon-pink);
+}
+
+/* **************** 4. MAIN & SECTIONS (Inhaltsseiten) **************** */
+
+main {
+    padding: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+section {
+    padding: 40px 20px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+h1 {
+    font-family: var(--font-display);
+    font-size: 3em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+h2 {
+    font-size: 2.5em;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    color: var(--neon-pink);
+    text-shadow: 0 0 10px var(--neon-pink);
+    border-bottom: 1px dashed var(--neon-pink);
+    padding-bottom: 10px;
+}
+
+p, li {
+    font-size: 1.1em;
+    color: #ccc;
+}
+
+ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+ul li::before {
+    content: "❄️"; /* Winter-Icon als List-Style */
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    color: var(--neon-blue);
+}
+
+
+/* **************** 5. SPEZIAL-ELEMENTE (Vom Index.html übernommen) **************** */
+
+/* HERO */
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.hero h1 {
+    font-family: var(--font-display);
+    font-size: 4em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.hero p {
+    font-size: 1.5em;
+    margin-top: 0;
+    letter-spacing: 2px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 5px var(--neon-pink);
+}
+
+/* TIMER-BEREICH */
+.timer-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+    gap: 20px;
+    padding: 20px;
+}
+
+.timer-box {
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid var(--neon-blue);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 100px;
+    transition: transform 0.3s;
+}
+
+.timer-box:hover {
+    transform: scale(1.05);
+}
+
+.timer-value {
+    font-size: 2.5em;
+    font-weight: bold;
+    display: block;
+    line-height: 1;
+}
+
+.timer-label {
+    font-size: 0.9em;
+    text-transform: uppercase;
+    color: var(--neon-pink);
+}
+
+/* NEON-BUTTONS */
+.button {
+    display: inline-block;
+    padding: 15px 30px;
+    margin-top: 30px;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 2px;
+    border: 3px solid var(--neon-blue);
+    color: var(--neon-blue);
+    background: transparent;
+    border-radius: 5px;
+    transition: all 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+.button:hover {
+    color: var(--bg-dark);
+    background: var(--neon-pink);
+    border-color: var(--neon-pink);
+    text-shadow: none;
+    box-shadow: 0 0 15px var(--neon-pink);
+}
+
+/* LAUFBAND / MARQUEE */
+.marquee-container {
+    overflow: hidden;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 10px 0;
+    border-top: 1px solid var(--neon-blue);
+    border-bottom: 1px solid var(--neon-pink);
+    margin-top: 50px;
+}
+
+.marquee-content {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 30s linear infinite;
+    font-size: 1.2em;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding-right: 20px; 
+}
+
+@keyframes marquee {
+    0%   { transform: translate(100%, 0); }
+    100% { transform: translate(-100%, 0); }
+}
+
+
+/* **************** 6. FOOTER **************** */
+
+footer {
+    background: rgba(0, 0, 0, 0.7);
+    color: #ccc;
+    text-align: center;
+    padding: 20px;
+    margin-top: 50px;
+    border-top: 2px solid var(--neon-blue);
+}
+
+footer a {
+    color: var(--neon-blue);
+    text-decoration: none;
+    margin: 0 10px;
+    transition: color 0.3s;
+}
+
+footer a:hover {
+    color: var(--neon-pink);
+    text-shadow: 0 0 5px var(--neon-pink);
+}
+
+/* **************** 7. TICKETS SPEZIFISCHES STYLING **************** */
+
+.ticket-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+    font-size: 1.1em;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid var(--neon-blue);
+}
+
+.ticket-table th, .ticket-table td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.ticket-table th {
+    background-color: var(--neon-pink);
+    color: var(--bg-dark);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: none;
+}
+
+.ticket-table tr:hover {
+    background-color: rgba(0, 240, 255, 0.05);
+}
+
+.price {
+    font-weight: bold;
+    color: var(--neon-blue);
+}
+
+/* FORMULAR-STYLING */
+.booking-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    text-align: left;
+    padding: 30px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 10px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    grid-column: span 1;
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: var(--neon-blue);
+    text-shadow: 0 0 5px rgba(0, 240, 255, 0.5);
+}
+
+input[type="text"], 
+input[type="email"], 
+input[type="number"], 
+select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--neon-pink);
+    background: var(--bg-dark);
+    color: var(--text-light);
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 1em;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input[type="text"]:focus, 
+input[type="email"]:focus, 
+input[type="number"]:focus, 
+select:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* Checkbox Styling */
+input[type="checkbox"] {
+    margin-right: 10px;
+}
+
+.checkbox-label {
+     font-weight: normal;
+     color: #ccc;
+     display: inline;
+}
+
+/* Submit Button */
+.submit-button {
+    grid-column: span 2;
+    text-align: center;
+}

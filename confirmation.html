@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Bestellbestätigung</title>
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .confirmation-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            margin: 20px;
+        }
+        /* Wichtig: Für den PDF-Export muss die Box eine definierte Breite haben */
+        #confirmation-content {
+            box-sizing: border-box;
+            width: 600px; /* Feste Breite für HTML2Canvas */
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .icon {
+            font-size: 4em;
+            color: var(--neon-pink);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 15px;
+        }
+
+        .details-grid {
+            text-align: left;
+            margin: 30px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            border-top: 1px dashed #333;
+            padding-top: 20px;
+        }
+
+        .details-grid strong {
+            color: var(--neon-blue);
+        }
+
+        .details-grid span {
+            text-align: right;
+            color: var(--text-light);
+        }
+        
+        /* --- QR Code Styling --- */
+        .qrcode-section {
+            background-color: #1a2a40; /* Dunkle, abgesetzte Sektion */
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        
+        .qrcode-section h3 {
+            color: var(--highlight-yellow);
+            margin-top: 0;
+        }
+
+        .qrcode-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            /* Wichtig: Hintergrund für den QR Code MUSS hell sein, damit er scannbar ist */
+            background-color: white; 
+            width: 158px; /* 128px QR-Code + 30px Padding */
+            height: 158px;
+            margin: 10px auto;
+            border-radius: 4px;
+        }
+        
+        /* Buttons */
+        .button-group {
+             display: flex;
+             justify-content: space-between;
+             margin-top: 30px;
+        }
+        
+        .home-button, .pdf-button {
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+            width: calc(50% - 10px);
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .home-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+        }
+        .home-button:hover {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .pdf-button {
+            background-color: #555;
+            color: var(--text-light);
+        }
+        .pdf-button:hover {
+            background-color: #777;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="confirmation-box" id="confirmation-content">
+        <div class="icon">✨</div>
+        <h1>Vielen Dank für Ihre Bestellung!</h1>
+        <p style="color: #ccc;">Ihre Buchung für das **Winterlight Festival** ist abgeschlossen. Sie erhalten in Kürze eine Bestätigung per E-Mail.</p>
+
+        <div class="details-grid">
+            <strong>Bestellnummer:</strong> <span id="display-order-id"></span>
+            <strong>Gesamtbetrag (Brutto):</strong> <span id="display-total-amount"></span>
+            <strong>Zahlungsmethode:</strong> <span id="display-payment-method"></span>
+            <strong>Voraussichtlicher Versand:</strong> <span id="display-shipping-date"></span>
+        </div>
+        
+        <div class="qrcode-section">
+            <h3>Ihr Festival-Ticket (zum Scannen)</h3>
+            <div id="qrcode-container" class="qrcode-container">
+                 </div>
+            <p style="font-size: 0.8em; color: #999;">Dieser Code enthält Ihre Bestellnummer **<span id="display-order-id-qr"></span>** und dient als Zugangsbestätigung an den Kontrollstellen.</p>
+        </div>
+        <div class="button-group">
+            <button class="home-button" type="button" onclick="clearSessionAndRedirect()">← Zurück zur Startseite</button>
+            <button class="pdf-button" type="button" onclick="generatePDF()">📄 Als PDF speichern / Drucken</button>
+        </div>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script src="html2canvas.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    
+    <script>
+        const formatCurrency = (amount) => {
+            return parseFloat(amount).toFixed(2).replace('.', ',') + ' €';
+        }
+        
+        const getPaymentMethodName = (key) => {
+             switch (key) {
+                 case 'credit_card': return 'Kreditkarte';
+                 case 'paypal': return 'PayPal';
+                 case 'klarna': return 'Klarna Kauf auf Rechnung';
+                 case 'klarna_sofort': return 'Klarna Sofortüberweisung';
+                 case 'bank_transfer_manual': return 'Manuelle Vorkasse/Überweisung';
+                 default: return 'Unbekannt';
+             }
+        }
+        
+        const getFutureDate = (days) => {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            return date.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        /**
+         * Erzeugt den QR Code in seinem Container.
+         * @param {string} orderId - Die Bestellnummer
+         */
+        const generateQRCode = (orderId) => {
+            if (typeof QRCode !== 'function') {
+                document.getElementById('qrcode-container').innerHTML = '<p style="color:red;">FEHLER: QR-Code Bibliothek fehlt.</p>';
+                return;
+            }
+            
+            const qrcodeData = `WLF-ORDER-${orderId}`; 
+            const container = document.getElementById('qrcode-container');
+            
+            container.innerHTML = '';
+            
+            new QRCode(container, {
+                text: qrcodeData,
+                width: 128,
+                height: 128,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            document.getElementById('display-order-id-qr').textContent = orderId;
+        };
+
+        /**
+         * Generiert ein PDF der Bestellbestätigung und öffnet den Druckdialog.
+         */
+        const generatePDF = () => {
+            const button = document.querySelector('.pdf-button');
+            const originalText = button.textContent;
+            button.textContent = 'PDF wird generiert...';
+            button.disabled = true;
+            
+            const element = document.getElementById('confirmation-content');
+            
+            // Temporär kritische Stile für sauberen PDF-Export anpassen
+            const originalBg = element.style.backgroundColor;
+            const originalColor = element.style.color;
+            const originalShadow = element.style.boxShadow;
+            
+            // Temporäre Stiländerungen für den PDF-Export (Weißer Hintergrund, schwarzer Text)
+            element.style.backgroundColor = '#ffffff'; 
+            element.style.color = '#000000';
+            element.style.boxShadow = 'none';
+
+            document.querySelectorAll('.details-grid strong').forEach(el => el.style.color = '#000000');
+            document.querySelector('.qrcode-section').style.backgroundColor = '#f0f0f0';
+            document.querySelector('.qrcode-section h3').style.color = '#000000';
+
+
+            html2canvas(element, { 
+                scale: 2, 
+                logging: false,
+                useCORS: true 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4'); 
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, imgHeight);
+                
+                // Öffnet den Druckdialog
+                pdf.autoPrint();
+                window.open(pdf.output('bloburl'), '_blank');
+                
+                // RESTORE: Originale Stile wiederherstellen
+                element.style.backgroundColor = originalBg;
+                element.style.color = originalColor;
+                element.style.boxShadow = originalShadow;
+                document.querySelectorAll('.details-grid strong').forEach(el => el.style.color = 'var(--neon-blue)');
+                document.querySelector('.qrcode-section').style.backgroundColor = '#1a2a40';
+                document.querySelector('.qrcode-section h3').style.color = 'var(--highlight-yellow)';
+
+                button.textContent = originalText;
+                button.disabled = false;
+            });
+        };
+
+
+        // --- INITIALISIERUNG ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderId = sessionStorage.getItem('orderId');
+            const totalAmount = sessionStorage.getItem('finalBrutto');
+            const paymentMethodKey = sessionStorage.getItem('paymentMethod');
+            
+            if (!orderId || !totalAmount || !paymentMethodKey) {
+                 alert("Es wurden keine Bestelldaten gefunden. Sie werden zur Startseite zurückgeleitet.");
+                 // Weiterleitung zur angenommenen Startseite
+                 window.location.href = 'tickets.html'; 
+                 return;
+            }
+
+            document.getElementById('display-order-id').textContent = orderId;
+            document.getElementById('display-total-amount').textContent = formatCurrency(totalAmount);
+            document.getElementById('display-payment-method').textContent = getPaymentMethodName(paymentMethodKey);
+            
+            let shippingDate = getFutureDate(7);
+            if (paymentMethodKey === 'bank_transfer_manual') {
+                shippingDate = 'Nach Zahlungseingang (ca. 10-14 Tage)';
+            }
+            document.getElementById('display-shipping-date').textContent = shippingDate;
+
+            // QR Code erzeugen
+            generateQRCode(orderId);
+        });
+        
+        /**
+         * Funktion zum Löschen des Session Storage und Weiterleiten zur Startseite.
+         */
+        const clearSessionAndRedirect = () => {
+             // Session leeren, um eine neue Bestellung zu ermöglichen
+             sessionStorage.clear();
+             
+             // ANGENOMMEN: tickets.html ist die Startseite.
+             window.location.href = 'tickets.html'; 
+             
+             // FALLS IHRE STARTSEITE INDEX.HTML IST, ERSETZEN SIE DIE OBERE ZEILE DURCH:
+             // window.location.href = 'index.html'; 
+        }
+
+    </script>
+</body>
+</html>

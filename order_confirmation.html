@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Bestellbestätigung (3/3)</title>
+    <script src="qrcode.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    <script src="html2canvas.min.js"></script>
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+            --card-bg: #1a2a40;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            text-align: center;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+            border: 2px solid var(--neon-pink);
+        }
+
+        .order-info p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .order-summary {
+            margin-top: 20px;
+            border-top: 2px dashed #555;
+            padding-top: 20px;
+        }
+
+        .order-summary h2 {
+            color: var(--neon-pink);
+            border-bottom: 1px solid #555;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            color: var(--highlight-yellow);
+        }
+
+        .total-row td {
+            border-bottom: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+
+        /* QR Code und Kontrollfeld */
+        .qr-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            margin-top: 30px;
+            border-top: 2px dashed var(--neon-blue);
+            padding-top: 20px;
+        }
+
+        #qrcode-container {
+            flex-shrink: 0;
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            width: 256px;
+            height: 256px;
+        }
+        
+        /* Neuer Verifizierungs-Hinweis */
+        .verification-box {
+            flex-grow: 1;
+            background-color: rgba(255, 0, 0, 0.1);
+            border: 2px solid red;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+        
+        .verification-box h3 {
+            color: #ff8888;
+            margin-top: 0;
+            border-bottom: 1px solid #555;
+            padding-bottom: 5px;
+        }
+        
+        .verification-box ul {
+            list-style: disc;
+            margin-left: 20px;
+            padding: 0;
+        }
+        
+        .verification-box strong {
+            color: var(--highlight-yellow);
+        }
+
+        /* PDF Button */
+        .download-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+        }
+        .download-button:hover {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .back-button {
+             display: block;
+             text-align: center;
+             margin-top: 20px;
+             color: var(--neon-blue);
+             text-decoration: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <main id="order-document">
+        <h1>✅ Bestellbestätigung</h1>
+        
+        <p style="text-align: center; color: var(--neon-pink); font-size: 1.2em;">Vielen Dank für Ihre Buchung beim Winterlight Festival!</p>
+
+        <div class="order-info">
+            <p><strong>Bestellnummer:</strong> <span id="order-number"></span></p>
+            <p><strong>Bestelldatum:</strong> <span id="order-date"></span></p>
+            <p><strong>Name des Käufers:</strong> <span id="customer-name"></span></p>
+            <p><strong>Lieferart:</strong> Digitales Ticket (QR-Code)</p>
+        </div>
+        
+        <div class="order-summary">
+            <h2>Bestellte Tickets</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Menge</th>
+                        <th>Ticketart</th>
+                        <th>Netto-Einzelpreis</th>
+                        <th>Netto-Gesamt</th>
+                    </tr>
+                </thead>
+                <tbody id="ticket-items">
+                    </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="text-align: right;">Zwischensumme (Netto):</td>
+                        <td id="subtotal-netto"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="text-align: right;">Bearbeitungsgebühr (Netto):</td>
+                        <td id="handling-fee-netto"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="text-align: right;">19% Mehrwertsteuer:</td>
+                        <td id="vat-amount"></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="3" style="text-align: right;">Gesamtbetrag (Brutto):</td>
+                        <td id="total-brutto"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="qr-section">
+            <div>
+                 <h2>Ihr Ticket-QR-Code</h2>
+                 <p>Bitte zeigen Sie diesen Code am Eingang vor. Die Daten aller Tickets sind hierin enthalten.</p>
+                 <div id="qrcode-container"></div>
+            </div>
+            
+            <div class="verification-box">
+                <h3>🚨 Wichtiger Hinweis zur Verifizierung</h3>
+                <p>Ihre Tickets sind **namens- und altersgebunden** und nicht übertragbar, um Fälschung und Schwarzmarkthandel zu verhindern.</p>
+                <ul>
+                    <li>An der Kasse wird Ihr im QR-Code gespeicherter Name mit dem **Originaldokument** abgeglichen.</li>
+                    <li>Bitte bringen Sie unbedingt eines der folgenden Dokumente mit: **Reisepass, Führerschein oder Personalausweis.**</li>
+                    <li>Wenn Sie mehrere Tickets gekauft haben, muss die namentlich hinterlegte Person das Ticket nutzen und sich ausweisen.</li>
+                </ul>
+                <p><strong>Der Kontrolleur sieht beim Scannen: Ihren Namen, Ihr Alter (aus der Verifizierung) und Ihr gewähltes Verifizierungsdokument.</strong></p>
+            </div>
+        </div>
+        
+        <button class="download-button" id="download-button" onclick="downloadPDF()">Bestätigung als PDF herunterladen</button>
+        
+        <a href="index.html" class="back-button">Zurück zur Startseite</a>
+
+    </main>
+
+    <script>
+        // --- KONSTANTEN ---
+        const VAT_RATE = 0.19;
+
+        /**
+         * Generiert eine zufällige Bestellnummer.
+         */
+        function generateOrderNumber() {
+            return 'WL' + Math.floor(Math.random() * 900000 + 100000);
+        }
+
+        /**
+         * Lädt Daten aus dem Session Storage und füllt das Formular aus.
+         */
+        function loadAndRenderOrder() {
+            const ticketsData = JSON.parse(sessionStorage.getItem('ticketsData'));
+            const customerData = JSON.parse(sessionStorage.getItem('customerData'));
+            const totalNetto = parseFloat(sessionStorage.getItem('totalNetto'));
+            
+            if (!ticketsData || !customerData || isNaN(totalNetto)) {
+                document.getElementById('order-document').innerHTML = '<h1 style="color:red;">Fehler beim Laden der Bestelldaten.</h1><p style="text-align:center; color:#ccc;">Bitte starten Sie den Bestellvorgang neu.</p><a href="index.html" class="back-button">Zurück zur Startseite</a>';
+                return;
+            }
+
+            // --- 1. Allgemeine Infos ---
+            document.getElementById('order-number').textContent = generateOrderNumber();
+            document.getElementById('order-date').textContent = new Date().toLocaleDateString('de-DE');
+            document.getElementById('customer-name').textContent = `${customerData.firstName} ${customerData.lastName} (Verifiziert mit ${customerData.verificationType})`;
+
+            // --- 2. Ticket-Tabelle ---
+            let tableHTML = '';
+            ticketsData.items.forEach(item => {
+                const itemNetPriceTotal = item.qty * item.priceNetto;
+                tableHTML += `
+                    <tr>
+                        <td>${item.qty}</td>
+                        <td>${item.name}</td>
+                        <td>${item.priceNetto.toFixed(2).replace('.', ',')} €</td>
+                        <td>${itemNetPriceTotal.toFixed(2).replace('.', ',')} €</td>
+                    </tr>
+                `;
+            });
+            document.getElementById('ticket-items').innerHTML = tableHTML;
+            
+            // --- 3. Summen ---
+            const subtotalNetto = ticketsData.totalNetPriceTickets;
+            const handlingFeeNetto = ticketsData.handlingFeeNetto;
+            const totalBrutto = totalNetto * (1 + VAT_RATE);
+            const vatAmount = totalBrutto - totalNetto;
+
+            document.getElementById('subtotal-netto').textContent = subtotalNetto.toFixed(2).replace('.', ',') + ' €';
+            document.getElementById('handling-fee-netto').textContent = handlingFeeNetto.toFixed(2).replace('.', ',') + ' €';
+            document.getElementById('vat-amount').textContent = vatAmount.toFixed(2).replace('.', ',') + ' €';
+            document.getElementById('total-brutto').textContent = totalBrutto.toFixed(2).replace('.', ',') + ' €';
+
+
+            // --- 4. QR Code Generation ---
+            // Datenstruktur für den QR-Code, inkl. Verifizierungsinformationen
+            const qrData = {
+                orderId: document.getElementById('order-number').textContent,
+                customer: `${customerData.firstName} ${customerData.lastName}`,
+                tickets: ticketsData.items.map(item => ({ name: item.name, qty: item.qty })),
+                verification: {
+                    type: customerData.verificationType, // z.B. Personalausweis
+                    birthDate: customerData.birthDate,
+                    status: 'VERIFIED_NAME_AGE'
+                }
+            };
+
+            new QRCode(document.getElementById('qrcode-container'), {
+                text: JSON.stringify(qrData),
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Zahlungsmethode anzeigen (falls aus payment.html übernommen)
+            const paymentMethod = sessionStorage.getItem('paymentMethod') || 'Banküberweisung (simuliert)';
+            const paymentInfoP = document.createElement('p');
+            paymentInfoP.innerHTML = `<strong>Zahlungsmethode:</strong> ${paymentMethod}`;
+            document.querySelector('.order-info').appendChild(paymentInfoP);
+        }
+
+        /**
+         * Erstellt und lädt ein PDF des Bestellbelegs herunter.
+         */
+        function downloadPDF() {
+            const element = document.getElementById('order-document');
+            const button = document.getElementById('download-button');
+            
+            // Schalter den Button kurz aus, damit er nicht im Screenshot ist
+            button.style.display = 'none';
+
+            html2canvas(element, { scale: 2 }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+                const imgProps= pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Bestellbestaetigung_${document.getElementById('order-number').textContent}.pdf`);
+                
+                // Schalter den Button wieder ein
+                button.style.display = 'block';
+            });
+        }
+
+
+        // --- INITIALISIERUNG ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAndRenderOrder();
+            // Nach erfolgreicher Anzeige: Session Storage leeren, um Neubuchung zu ermöglichen
+            // (Im realen Fall erst nach Zahlungsbestätigung)
+            // sessionStorage.clear(); 
+        });
+    </script>
+</body>
+</html>

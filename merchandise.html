@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Merchandise Shop</title>
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 8px var(--neon-pink);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--neon-blue);
+            border-bottom: 2px dashed rgba(0, 240, 255, 0.3);
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s;
+            position: relative;
+        }
+        .product-card:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .product-image {
+            height: 200px;
+            background-color: #222; /* Platzhalter für Bilder */
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        .product-card h3 {
+            color: var(--neon-pink);
+            margin-top: 0;
+        }
+
+        .price {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+        }
+        
+        .product-info select, .product-info input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 10px;
+            border: 1px solid #555;
+            background-color: #111;
+            color: var(--text-light);
+            border-radius: 4px;
+        }
+        
+        .option-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .option-group select {
+            margin: 0;
+        }
+        
+        .info-link {
+            font-size: 0.85em;
+            color: var(--neon-blue);
+            cursor: pointer;
+            display: block;
+            margin-bottom: 10px;
+            text-decoration: underline;
+        }
+
+        .buy-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .buy-button:hover {
+            opacity: 0.9;
+        }
+        
+        .back-button, .checkout-button {
+             background: none;
+             color: var(--text-light);
+             border: 1px solid var(--neon-blue);
+             padding: 10px 20px;
+             text-decoration: none;
+             border-radius: 6px;
+             display: inline-block;
+             margin-top: 20px;
+             transition: background-color 0.3s;
+             text-align: center;
+             flex: 1;
+             max-width: 300px;
+        }
+        .checkout-button {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            border-color: var(--neon-blue);
+        }
+        .checkout-button:hover {
+             background-color: var(--neon-pink);
+        }
+
+        .navigation-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .cart-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border-radius: 50%;
+            padding: 5px 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            display: none; /* Nur anzeigen, wenn Artikel im Warenkorb sind */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>OFFIZIELLE MERCHANDISE-KOLLEKTION</h1>
+        <p style="color: #ccc;">Die limitierte "Winterglow" Kollektion 2025.</p>
+        <span class="cart-indicator" id="total-merch-items">0</span>
+    </header>
+
+    <main>
+        
+        <h2>🧥 Mäntel & Jacken</h2>
+        <div class="product-grid">
+            
+            <div class="product-card" data-price="249.00">
+                <div class="product-image">Reflektierender Wintermantel mit großem Rückenprint</div>
+                <h3>Glow-Jacket (Unisex Wintermantel)</h3>
+                <div class="price">€ 249,00</div>
+                <div class="product-info">
+                     <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-glow-jacket')"><option value="unisex">Unisex</option><option value="male">Mann</option><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="standard">Standard Cut</option><option value="oversize">Oversize</option></select>
+                    <select id="size-glow-jacket" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Glow-Jacket', '80% Recyceltes Nylon, 20% Polyester | Wasserdicht, Reflektierend. Fair produziert in Portugal.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="5">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="129.99">
+                <div class="product-image">Festival-Jacke (leicht) mit abnehmbaren Ärmeln</div>
+                <h3>Techno Windbreaker (Frau)</h3>
+                <div class="price">€ 129,99</div>
+                <div class="product-info">
+                     <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-windbreaker-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="slim">Tailliert</option><option value="regular">Regular-Fit</option></select>
+                    <select id="size-windbreaker-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Techno Windbreaker (Frau)', '100% ultraleichtes Polyamid | Atmungsaktiv, winddicht. Produziert in einer ISO-zertifizierten Fabrik in Vietnam.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="5">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+        </div>
+
+        <h2>🧣 Hoodies & Pullover</h2>
+        <div class="product-grid">
+            
+            <div class="product-card" data-price="89.99">
+                <div class="product-image">Winterglow Hoodie - Blau / Leuchtender Schriftzug</div>
+                <h3>Classic Festival Hoodie (Mann)</h3>
+                <div class="price">€ 89,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-hoodie-m')"><option value="male">Mann</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="regular">Regular-Fit</option><option value="oversize">Oversize</option><option value="slim">Slim-Fit</option></select>
+                    <select id="size-hoodie-m" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Classic Festival Hoodie (Mann)', '70% Bio-Baumwolle, 30% Recyceltes Polyester | Schwerer Stoff (350g/m²). GOTS zertifiziert, hergestellt in der Türkei.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="79.99">
+                <div class="product-image">Winterglow Crop-Pullover - Grau</div>
+                <h3>Crop Pullover (Frau)</h3>
+                <div class="price">€ 79,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-pullover-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="crop">Crop-Fit</option><option value="regular">Locker-Fit</option></select>
+                    <select id="size-pullover-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Crop Pullover (Frau)', '85% Hochwertige Baumwolle, 15% Elasthan | Extrem weich. Hergestellt in Portugal.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+        </div>
+
+        <h2>👚 Shirts, Tops & Polos</h2>
+        <div class="product-grid">
+            
+            <div class="product-card" data-price="49.99">
+                <div class="product-image">Longsleeve Shirt - Schwarz</div>
+                <h3>Classic Longsleeve (Unisex)</h3>
+                <div class="price">€ 49,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-longsleeve')"><option value="unisex">Unisex</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="regular">Regular-Fit</option><option value="oversize">Oversize</option></select>
+                    <select id="size-longsleeve" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Classic Longsleeve (Unisex)', '100% Bio-Baumwolle | Schwerer Stoff (220g/m²). Fair Wear Foundation zertifiziert, hergestellt in Portugal.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="59.99">
+                <div class="product-image">Poloshirt - Anthrazit</div>
+                <h3>Festival Polo (Mann)</h3>
+                <div class="price">€ 59,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-polo-m')"><option value="male">Mann</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="slim">Slim-Fit</option><option value="regular">Regular-Fit</option></select>
+                    <select id="size-polo-m" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Festival Polo (Mann)', '90% Piqué-Baumwolle, 10% Elasthan | Atmungsaktiv. Produziert in Vietnam.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="24.99">
+                <div class="product-image">Trägerloses Top - Schwarz</div>
+                <h3>Bandeau Top (Frau)</h3>
+                <div class="price">€ 24,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-bandeau-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="slim">Body-Fit</option></select>
+                    <select id="size-bandeau-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Bandeau Top (Frau)', '95% Viskose, 5% Elasthan | Doppelter Stoff. Hergestellt in der EU.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+            <div class="product-card" data-price="29.99">
+                <div class="product-image">Spaghetti-Träger Top - Weiß</div>
+                <h3>Spaghetti Strap Top (Frau)</h3>
+                <div class="price">€ 29,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-spaghetti-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="slim">Slim-Fit</option><option value="relaxed">Locker-Fit</option></select>
+                    <select id="size-spaghetti-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Spaghetti Strap Top (Frau)', '100% Modal | Fließender Stoff. Hergestellt in Litauen.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="39.99">
+                <div class="product-image">T-Shirt - Weiß / Neon Logo</div>
+                <h3>"Pulse" Logo T-Shirt (Frau)</h3>
+                <div class="price">€ 39,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-tshirt-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="regular">Regular-Fit</option><option value="slim">Slim-Fit</option></select>
+                    <select id="size-tshirt-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Pulse T-Shirt (Frau)', '100% Pima-Baumwolle | Feingewebt (180g/m²). Öko-Tex Standard 100, produziert in Indien.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+            <div class="product-card" data-price="29.99">
+                <div class="product-image">Tanktop - Schwarz / Minimalistisches Design</div>
+                <h3>"Minimal Glow" Tanktop (Frau)</h3>
+                <div class="price">€ 29,99</div>
+                <div class="product-info">
+                    <div class="option-group">
+                        <select class="gender-select" onchange="updateSizes(this, 'size-tanktop-f')"><option value="female">Frau</option></select>
+                        <select class="color-select"><option value="">Farbe wählen</option></select>
+                    </div>
+                    <select class="cut-select"><option value="relaxed">Relaxed-Fit</option><option value="slim">Slim-Fit</option></select>
+                    <select id="size-tanktop-f" class="size-select"><option>Größe</option></select>
+                    <span class="info-link" onclick="showProductInfo('Minimal Glow Tanktop (Frau)', '95% Modal, 5% Elasthan | Fließender Stoff. Hergestellt in der EU (Litauen).')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+        </div>
+        
+        <h2>🎁 Accessoires & Kleinartikel</h2>
+        <div class="product-grid">
+
+            <div class="product-card" data-price="29.99">
+                <div class="product-image">Snapback Cap mit 3D Stickerei</div>
+                <h3>Festival Cap "Neon Wave"</h3>
+                <div class="price">€ 29,99</div>
+                <div class="product-info">
+                     <select class="color-select"><option value="">Farbe wählen</option></select>
+                    <span class="info-link" onclick="showProductInfo('Festival Cap', '100% Baumwoll-Twill | Einheitsgröße mit verstellbarem Verschluss.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+            <div class="product-card" data-price="39.99">
+                <div class="product-image">Bauchtasche/Crossbody Bag, reflektierend</div>
+                <h3>Reflective Crossbag</h3>
+                <div class="price">€ 39,99</div>
+                <div class="product-info">
+                     <select class="color-select"><option value="">Farbe wählen</option></select>
+                    <span class="info-link" onclick="showProductInfo('Reflective Crossbag', '100% Recyceltes Polyester | Robust, wasserabweisend. Volumen: 2 Liter.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+            <div class="product-card" data-price="19.99">
+                <div class="product-image">Offizielles Lineup Poster 2025</div>
+                <h3>Lineup Poster</h3>
+                <div class="price">€ 19,99</div>
+                <div class="product-info">
+                    <select class="size-select-acc"><option value="">Größe wählen</option><option value="A3">A3 (42x30 cm)</option><option value="A2">A2 (59x42 cm)</option><option value="B2">B2 (70x50 cm)</option></select>
+                     <select class="color-select"><option value="">Ausführung</option></select>
+                    <span class="info-link" onclick="showProductInfo('Lineup Poster', '100% Recyclingpapier (300g/m²) | Hochwertiger Digitaldruck. In Deutschland gedruckt.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="34.99">
+                <div class="product-image">Festival Flagge mit Logo</div>
+                <h3>Winterlight Festival Flagge</h3>
+                <div class="price">€ 34,99</div>
+                <div class="product-info">
+                    <select class="size-select-acc"><option value="">Größe wählen</option><option value="90x60">Standard (90x60 cm)</option><option value="150x90">Groß (150x90 cm)</option></select>
+                     <select class="color-select"><option value="">Farbe wählen</option></select>
+                    <span class="info-link" onclick="showProductInfo('Festival Flagge', '100% Wetterfester Polyester | Doppelt genähte Kanten. In Polen hergestellt.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+            <div class="product-card" data-price="44.99">
+                <div class="product-image">Festival Hausschuhe / Slipper</div>
+                <h3>Festival Slipper "Afterglow"</h3>
+                <div class="price">€ 44,99</div>
+                <div class="product-info">
+                    <select class="size-select-acc"><option value="">Größe wählen</option><option value="36-39">EU 36-39</option><option value="40-43">EU 40-43</option><option value="44-47">EU 44-47</option></select>
+                     <select class="color-select"><option value="">Farbe wählen</option></select>
+                    <span class="info-link" onclick="showProductInfo('Festival Slipper', 'Gepolsterte EVA-Sohle und weiches Futter | Unisex-Größenbereiche.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+            
+            <div class="product-card" data-price="14.99">
+                <div class="product-image">Schlüsselanhänger, Lanyard, Kette & KFZ-Halter</div>
+                <h3>Kleinartikel Bundle (4-tlg)</h3>
+                <div class="price">€ 14,99</div>
+                <div class="product-info">
+                    <select class="color-select"><option value="">Farb-Set wählen</option></select>
+                    <span class="info-link" onclick="showProductInfo('Kleinartikel Bundle', 'Enthält: Schlüsselanhänger, Lanyard, Logo-Kette, KFZ-Nummernschildhalter. Alles aus recyceltem Kunststoff.')">Produktinfo & Echtheitszertifikat</span>
+                    <input type="number" value="1" min="1" max="10">
+                    <button class="buy-button">In den Warenkorb</button>
+                </div>
+            </div>
+
+        </div>
+        
+    </main>
+
+    <footer class="navigation-footer">
+        <a href="shop.html" class="back-button">← Zurück zur Startseite</a>
+        <a href="tickets.html" class="checkout-button">
+            ZU DEN TICKETS & ZUR BUCHUNG WEITER →
+        </a>
+    </footer>
+    
+    <script>
+        // RIESIGE FARBAUSWAHL
+        const colors = [
+            'Schwarz', 'Weiß', 'Neon-Blau', 'Neon-Pink', 'Anthrazit',
+            'Mitternachts-Blau', 'Tief-Rot', 'Dunkelgrün', 'Silber-Grau',
+            'Violett', 'Hellgrau Meliert', 'Khaki', 'Gelb', 'Orange',
+            'Magenta', 'Cyan', 'Türkis', 'Beige', 'Olivgrün'
+        ];
+        
+        // GRÖSSEN-SETS (EU, US/UK)
+        const sizeSets = {
+            male: {
+                EU: ['S (46)', 'M (48/50)', 'L (52)', 'XL (54/56)', 'XXL (58)'],
+                US: ['S (36)', 'M (38)', 'L (40/42)', 'XL (44)', 'XXL (46)']
+            },
+            female: {
+                EU: ['XS (34)', 'S (36/38)', 'M (40)', 'L (42/44)', 'XL (46)'],
+                US: ['XS (2)', 'S (4/6)', 'M (8)', 'L (10/12)', 'XL (14)']
+            },
+            unisex: {
+                EU: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+                US: ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+            }
+        };
+
+        let currentCountry = 'EU'; 
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateColorSelects();
+            updateAllSizes();
+            updateCartIndicator(); // Warenkorb-Anzeige aktualisieren
+        });
+
+        function updateAllSizes() {
+             document.querySelectorAll('.gender-select').forEach(select => {
+                const sizeSelect = select.closest('.product-info').querySelector('.size-select');
+                if (sizeSelect && sizeSelect.id) {
+                    updateSizes(select, sizeSelect.id);
+                }
+            });
+        }
+
+        function populateColorSelects() {
+            const colorSelects = document.querySelectorAll('.color-select');
+            
+            colorSelects.forEach(select => {
+                const defaultText = select.querySelector('option').textContent;
+                select.innerHTML = `<option value="">${defaultText}</option>`;
+                
+                colors.forEach(color => {
+                    const option = document.createElement('option');
+                    option.value = color.toLowerCase().replace(/[^a-z0-9]/g, ''); 
+                    option.textContent = color;
+                    select.appendChild(option);
+                });
+            });
+        }
+        
+        function updateSizes(genderSelectElement, sizeSelectId) {
+            const gender = genderSelectElement.value;
+            const sizeSelect = document.getElementById(sizeSelectId);
+            
+            if (!sizeSelect) return;
+
+            let sizes;
+            if (gender === 'male') {
+                sizes = sizeSets.male;
+            } else if (gender === 'female') {
+                sizes = sizeSets.female;
+            } else { 
+                sizes = sizeSets.unisex;
+            }
+
+            sizeSelect.innerHTML = '<option value="">Größe wählen</option>';
+            
+            const currentSizes = sizes[currentCountry];
+            currentSizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size;
+                option.textContent = size;
+                sizeSelect.appendChild(option);
+            });
+            
+            const altCountry = currentCountry === 'EU' ? 'US' : 'EU';
+            const altSizes = sizes[altCountry];
+            
+            const separator = document.createElement('option');
+            separator.textContent = `--- Internationale Größen (${altCountry}) ---`;
+            separator.disabled = true;
+            sizeSelect.appendChild(separator);
+            
+            altSizes.forEach(size => {
+                 const option = document.createElement('option');
+                option.value = size;
+                option.textContent = size;
+                sizeSelect.appendChild(option);
+            });
+        }
+
+        function showProductInfo(title, description) {
+            const infoText = `
+**PRODUKT: ${title}**
+---
+**Material & Verarbeitung:**
+${description}
+
+**Produktionsort:**
+Die Winterlight-Kollektion wird unter fairen Bedingungen in den angegebenen Regionen hergestellt.
+
+**Echtheitszertifikat:**
+Jedem Produkt liegt ein digitales Echtheitszertifikat bei, das die Herkunft und die Nachhaltigkeitsstandards des verwendeten Materials bestätigt.
+`;
+            alert(infoText);
+        }
+
+        function updateCartIndicator() {
+            const items = JSON.parse(sessionStorage.getItem('merchandiseItems') || '[]');
+            const total = items.reduce((sum, item) => sum + item.quantity, 0);
+            const indicator = document.getElementById('total-merch-items');
+            
+            indicator.textContent = total;
+            indicator.style.display = total > 0 ? 'inline' : 'none';
+        }
+
+        // NEUE WARENKORB LOGIK
+        document.querySelectorAll('.buy-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const card = this.closest('.product-card');
+                
+                // Preise und Grundinformationen
+                const title = card.querySelector('h3').textContent;
+                const priceText = card.querySelector('.price').textContent;
+                const price = parseFloat(card.getAttribute('data-price')); 
+                
+                // Holen aller möglichen Auswahl-Elemente
+                const genderSelect = card.querySelector('.gender-select');
+                const colorSelect = card.querySelector('.color-select');
+                const cutSelect = card.querySelector('.cut-select');
+                const sizeSelectClothing = card.querySelector('.size-select'); // Kleidung (mit US/EU-Logik)
+                const sizeSelectAcc = card.querySelector('.size-select-acc'); // Accessoires (statisch)
+                const quantityInput = card.querySelector('input[type="number"]');
+
+                // Werte extrahieren (mit Fallback)
+                const quantity = parseInt(quantityInput.value);
+                
+                let selectedGender = genderSelect ? genderSelect.value : 'unisex';
+                let selectedColor = colorSelect && colorSelect.value ? colorSelect.options[colorSelect.selectedIndex].textContent : 'N/A';
+                let selectedCut = cutSelect ? cutSelect.options[cutSelect.selectedIndex].textContent : 'N/A';
+                let selectedSize = 'N/A';
+
+                // Größenauswahl behandeln
+                let sizeElement = sizeSelectClothing || sizeSelectAcc;
+                if (sizeElement && sizeElement.value) {
+                    selectedSize = sizeElement.options[sizeElement.selectedIndex].textContent.replace(/\s\(.*\)/, ''); // Entfernt die Klammer-Angaben (46)
+                }
+
+                // Validierung
+                let validationError = false;
+                if (colorSelect && colorSelect.value === "") {
+                    validationError = true;
+                }
+                if (sizeElement && sizeElement.value === "") {
+                    validationError = true;
+                }
+                
+                if (validationError) {
+                    alert(`Bitte wählen Sie alle notwendigen Optionen (Farbe, Größe, etc.) für "${title}" aus.`);
+                    return;
+                }
+                
+                // Merch-Artikel Objekt erstellen
+                const merchItem = {
+                    name: title,
+                    price: price,
+                    quantity: quantity,
+                    details: {
+                        gender: selectedGender,
+                        color: selectedColor,
+                        size: selectedSize,
+                        cut: selectedCut
+                    }
+                };
+                
+                // Merch-Artikel in sessionStorage speichern
+                let merchandiseItems = JSON.parse(sessionStorage.getItem('merchandiseItems') || '[]');
+                merchandiseItems.push(merchItem);
+                sessionStorage.setItem('merchandiseItems', JSON.stringify(merchandiseItems));
+                
+                updateCartIndicator();
+
+                // Erfolgsmeldung
+                let detailsDisplay = [selectedColor, selectedCut, `Gr. ${selectedSize}`].filter(d => d !== 'N/A' && !d.includes('Gr. N/A')).join(', ');
+                alert(`${quantity}x "${title}" (${detailsDisplay}) erfolgreich zum Warenkorb hinzugefügt! Sie können nun Tickets buchen.`);
+            });
+        });
+
+    </script>
+</body>
+</html>

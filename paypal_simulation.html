@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayPal Login Simulation</title>
+    <style>
+        :root {
+            --paypal-blue: #0070ba;
+            --bg-light: #f4f7f9;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .paypal-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .paypal-box h2 {
+            color: var(--paypal-blue);
+            margin-bottom: 30px;
+        }
+
+        .paypal-box label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .paypal-box input[type="email"], .paypal-box input[type="password"] {
+            width: 90%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .paypal-button {
+            background-color: var(--paypal-blue);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 20px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .paypal-button:hover {
+            background-color: #005a9c;
+        }
+    </style>
+</head>
+<body>
+    <div class="paypal-box">
+        <h2>Simulierter PayPal-Login</h2>
+        <p>Zahlen Sie <span id="payment-amount">0,00 €</span> an Winterlight Festival.</p>
+
+        <form id="paypal-login-form">
+            <p style="color: gray; font-size: 0.9em;">
+                Dies ist eine Simulation. Echte Daten werden NICHT verarbeitet.
+            </p>
+            <label for="email">E-Mail oder Handynummer</label>
+            <input type="email" id="email" value="simuliert@paypal.com" required>
+
+            <label for="password">PayPal-Passwort</label>
+            <input type="password" id="password" value="123456" required>
+
+            <button type="submit" class="paypal-button">Weiter zur Zahlung</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const totalCost = sessionStorage.getItem('finalTotalCost') || '0.00';
+            document.getElementById('payment-amount').textContent = totalCost.replace('.', ',') + ' €';
+
+            document.getElementById('paypal-login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert("Simuliert: Erfolgreich bei PayPal eingeloggt. Zahlung wird durchgeführt. Sie werden zurückgeleitet.");
+                window.location.href = 'confirmation.html';
+            });
+        });
+    </script>
+</body>
+</html>

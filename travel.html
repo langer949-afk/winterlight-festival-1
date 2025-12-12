@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winterlight Festival - Reise & Unterkunft (2/3)</title>
+    <style>
+        /* Neon Styling */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+            --highlight-yellow: #fff8a0;
+            --card-bg: #1a2a40;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        /* Back Button Style */
+        .back-to-home-button {
+             background: none;
+             color: var(--text-light);
+             border: 1px solid var(--neon-blue);
+             padding: 10px 15px;
+             border-radius: 6px;
+             cursor: pointer;
+             float: left; 
+             margin-top: 20px;
+             margin-left: 20px;
+             font-size: 0.9em;
+             text-decoration: none;
+             display: inline-block;
+             transition: background-color 0.2s;
+        }
+        .back-to-home-button:hover {
+             background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        header {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 900px; 
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+            margin-bottom: 10px;
+            padding-top: 50px; /* Platz für den Back Button */
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--neon-pink);
+            border-bottom: 2px dashed rgba(255, 0, 255, 0.3);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        /* Formular Styling */
+        .form-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="tel"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+            background-color: #000;
+            color: var(--text-light);
+            border-radius: 4px;
+            box-sizing: border-box; 
+        }
+
+        input:focus, select:focus {
+            border-color: var(--neon-pink);
+            outline: none;
+        }
+        
+        .grid-half {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .grid-third {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Warenkorb-Zusammenfassung */
+        .summary-box {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--neon-pink);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-box p {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+        
+        .summary-total {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--highlight-yellow);
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px dashed var(--neon-pink);
+        }
+
+        /* Buttons */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .back-button, .continue-button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            flex-grow: 1;
+        }
+        
+        .back-button {
+            background-color: #444;
+            color: var(--text-light);
+            margin-right: 10px;
+        }
+        
+        .back-button:hover {
+            background-color: #666;
+        }
+
+        .continue-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            margin-left: 10px;
+        }
+        
+        .continue-button:hover {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        /* Validierungsfehler */
+        .error-message {
+            color: red;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .mandatory-note {
+             font-size: 0.8em;
+             color: #aaa;
+             margin-top: -15px;
+             margin-bottom: 30px;
+             text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-to-home-button">← Zurück zur Hauptseite</a>
+    
+    <header>
+        <h1>✈️ Reise & Unterkunft (2/3)</h1>
+        <p style="color: #ccc;">Bitte geben Sie Ihre persönlichen Daten und optional Reiseinformationen an.</p>
+    </header>
+
+    <main>
+        
+        <h2>Ihr Warenkorb (Übersicht)</h2>
+        <div class="summary-box" id="cart-summary-display">
+            <p><strong>Tickets:</strong> <span id="summary-tickets-netto"></span></p>
+            <p><strong>Bearbeitungsgebühr:</strong> <span id="summary-fee-netto"></span></p>
+            <hr style="border: 1px dotted #333; margin: 10px 0;">
+            <div class="summary-total">
+                <p>Gesamt Netto:</p>
+                <p><span id="summary-total-netto"></span></p>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Ihre Persönlichen Daten (Käufer)</h2>
+            <p class="mandatory-note">Felder mit (*) sind Pflichtfelder für die Ticket-Verifizierung.</p>
+            
+            <form id="customer-form">
+                
+                <div class="grid-half">
+                    <div>
+                        <label for="firstName">Vorname (*)</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div>
+                        <label for="lastName">Nachname (*)</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                </div>
+
+                <div class="grid-half">
+                    <div>
+                        <label for="email">E-Mail-Adresse (*)</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div>
+                        <label for="phone">Telefonnummer</label>
+                        <input type="tel" id="phone">
+                    </div>
+                </div>
+                
+                <div class="grid-half">
+                    <div>
+                        <label for="birthDate">Geburtsdatum (*)</label>
+                        <input type="date" id="birthDate" required>
+                    </div>
+                    <div>
+                        <label for="verificationType">Verifizierungsdokument (*)</label>
+                        <select id="verificationType" required>
+                            <option value="">Bitte wählen...</option>
+                            <option value="Personalausweis">Personalausweis</option>
+                            <option value="Reisepass">Reisepass</option>
+                            <option value="Fuehrerschein">Führerschein</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="address">Adresse (*)</label>
+                <input type="text" id="address" required>
+                
+                <div class="grid-third">
+                    <div>
+                        <label for="zip">PLZ (*)</label>
+                        <input type="text" id="zip" required>
+                    </div>
+                    <div>
+                        <label for="city">Ort (*)</label>
+                        <input type="text" id="city" required>
+                    </div>
+                    <div>
+                        <label for="country">Land (*)</label>
+                        <select id="country" required>
+                            <option value="Deutschland">Deutschland</option>
+                            <option value="Oesterreich">Österreich</option>
+                            <option value="Schweiz">Schweiz</option>
+                            <option value="Andere">Andere</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="validation-errors" class="error-message" style="display:none;"></div>
+            </form>
+        </div>
+        
+        <div class="form-section">
+            <h2>Optionale Reiseplanung (Hilfe)</h2>
+            <p style="color: #ccc; font-size: 0.9em;">Diese Informationen werden nur zur besseren Planung des Events verwendet und sind optional.</p>
+            
+            <div class="grid-half">
+                 <div>
+                    <label for="arrival">Anreisedatum</label>
+                    <input type="date" id="arrival">
+                 </div>
+                 <div>
+                    <label for="departure">Abreisedatum</label>
+                    <input type="date" id="departure">
+                 </div>
+            </div>
+            
+            <label for="accommodation">Unterkunft (Art)</label>
+            <select id="accommodation">
+                <option value="none">Keine Angabe / Zuhause</option>
+                <option value="hotel">Hotel</option>
+                <option value="air_bnb">Ferienwohnung / AirBnB</option>
+                <option value="hostel">Hostel</option>
+                <option value="camping">Camping</option>
+            </select>
+            
+        </div>
+        
+        <div class="navigation-buttons">
+            <button class="back-button" onclick="window.location.href='tickets.html'">← Zurück zu Tickets</button>
+            <button class="continue-button" onclick="validateAndSaveData()">Weiter zur Zahlung →</button>
+        </div>
+
+    </main>
+    
+    <script>
+        const VAT_RATE = 0.19;
+        
+        /**
+         * Formatiert den Betrag als Währung.
+         */
+        function formatCurrency(amount) {
+            return parseFloat(amount).toFixed(2).replace('.', ',') + ' €';
+        }
+        
+        /**
+         * Lädt Daten aus dem Session Storage und aktualisiert die Zusammenfassung.
+         */
+        function loadSummary() {
+            const ticketsData = JSON.parse(sessionStorage.getItem('ticketsData'));
+            const totalNetto = parseFloat(sessionStorage.getItem('totalNetto'));
+
+            if (ticketsData && !isNaN(totalNetto)) {
+                const subtotalNetto = ticketsData.totalNetPriceTickets;
+                const handlingFeeNetto = ticketsData.handlingFeeNetto;
+
+                document.getElementById('summary-tickets-netto').textContent = formatCurrency(subtotalNetto);
+                document.getElementById('summary-fee-netto').textContent = formatCurrency(handlingFeeNetto);
+                document.getElementById('summary-total-netto').textContent = formatCurrency(totalNetto);
+            } else {
+                 document.getElementById('cart-summary-display').innerHTML = '<p style="color: red;">Fehler beim Laden der Warenkorbdaten. Bitte gehen Sie zurück zu den Tickets.</p>';
+            }
+        }
+        
+        /**
+         * Speichert die Kundendaten im Session Storage und leitet weiter.
+         */
+        function validateAndSaveData() {
+            const form = document.getElementById('customer-form');
+            const errorDiv = document.getElementById('validation-errors');
+            errorDiv.style.display = 'none';
+            errorDiv.innerHTML = '';
+            
+            // Überprüfe die HTML5 Gültigkeit (required fields)
+            if (!form.reportValidity()) {
+                errorDiv.innerHTML = 'Bitte füllen Sie alle markierten Pflichtfelder (*) korrekt aus.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Spezifische Validierung: Geburtsdatum (Alter > 18)
+            const birthDateStr = document.getElementById('birthDate').value;
+            const today = new Date();
+            const birthDate = new Date(birthDateStr);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            if (age < 18) {
+                errorDiv.innerHTML = 'Sie müssen mindestens 18 Jahre alt sein, um Tickets zu kaufen.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Daten speichern
+            const customerData = {
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                birthDate: birthDateStr,
+                verificationType: document.getElementById('verificationType').value,
+                address: document.getElementById('address').value.trim(),
+                zip: document.getElementById('zip').value.trim(),
+                city: document.getElementById('city').value.trim(),
+                country: document.getElementById('country').value,
+            };
+            
+            const travelData = {
+                arrival: document.getElementById('arrival').value,
+                departure: document.getElementById('departure').value,
+                accommodation: document.getElementById('accommodation').value,
+            };
+
+            sessionStorage.setItem('customerData', JSON.stringify(customerData));
+            sessionStorage.setItem('travelData', JSON.stringify(travelData));
+
+            // Weiterleiten zur Zahlungsseite
+            window.location.href = 'payment.html';
+        }
+        
+        /**
+         * Füllt die Formularfelder mit Session-Daten, falls vorhanden.
+         */
+        function loadCustomerData() {
+            const customerData = JSON.parse(sessionStorage.getItem('customerData'));
+            const travelData = JSON.parse(sessionStorage.getItem('travelData'));
+            
+            if (customerData) {
+                document.getElementById('firstName').value = customerData.firstName || '';
+                document.getElementById('lastName').value = customerData.lastName || '';
+                document.getElementById('email').value = customerData.email || '';
+                document.getElementById('phone').value = customerData.phone || '';
+                document.getElementById('birthDate').value = customerData.birthDate || '';
+                document.getElementById('verificationType').value = customerData.verificationType || '';
+                document.getElementById('address').value = customerData.address || '';
+                document.getElementById('zip').value = customerData.zip || '';
+                document.getElementById('city').value = customerData.city || '';
+                document.getElementById('country').value = customerData.country || 'Deutschland';
+            }
+            
+            if (travelData) {
+                 document.getElementById('arrival').value = travelData.arrival || '';
+                 document.getElementById('departure').value = travelData.departure || '';
+                 document.getElementById('accommodation').value = travelData.accommodation || 'none';
+            }
+        }
+
+        // Initialisierung beim Laden der Seite
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSummary();
+            loadCustomerData();
+        });
+    </script>
+</body>
+</html>

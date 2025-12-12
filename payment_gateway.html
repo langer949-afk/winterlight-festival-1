@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zahlung - Winterlight Festival</title>
+    <style>
+        /* Allgemeine Neon-Einstellungen */
+        :root {
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #0a1420;
+            --text-light: #f0f8ff;
+        }
+
+        /* Basis-Layout und Header-Styling */
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px solid var(--neon-pink);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        .logo {
+            font-size: 1.8em;
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        main {
+            flex-grow: 1;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        h1.neon-text {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            font-size: 3em;
+            margin-bottom: 40px;
+        }
+        
+        /* Bestellübersicht */
+        #order-summary {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--neon-blue);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        #order-summary h2 {
+            color: var(--neon-blue);
+            border-bottom: 1px dashed rgba(0, 240, 255, 0.5);
+            padding-bottom: 10px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.95em;
+        }
+        .summary-total {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--neon-pink);
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px solid var(--neon-pink);
+        }
+        
+        /* Express-Zahlungen */
+        #express-payments {
+            margin-bottom: 40px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .express-button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            flex-grow: 1;
+            max-width: 200px;
+            transition: opacity 0.2s;
+        }
+        #google-pay-btn {
+            background-color: black;
+            color: white;
+            border: 1px solid #777;
+            /* Simuliertes Logo/Text */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.32 8.64c.22.42.34.88.34 1.36 0 .48-.12.94-.34 1.36-.28.52-.75.92-1.32 1.15a3.1 3.1 0 0 1-1.66.49c-.6 0-1.15-.14-1.63-.42a3.17 3.17 0 0 1-1.18-1.29c-.18-.42-.28-.87-.28-1.35s.1-1.02.28-1.44a3.2 3.2 0 0 1 1.2-1.3c.48-.28 1.03-.42 1.63-.42.6 0 1.15.14 1.63.42.57.23 1.04.63 1.32 1.15zM12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm.72 13.52c.22 0 .44-.04.66-.13s.4-.23.55-.4c.33-.33.5-.78.5-1.28s-.17-.95-.5-1.28c-.15-.17-.33-.31-.55-.4-.22-.09-.44-.13-.66-.13-.22 0-.44.04-.66.13s-.4.23-.55.4c-.33.33-.5.78-.5 1.28s.17.95.5 1.28c.15.17.33.31.55.4.22.09.44.13.66.13z"/></svg>'); */
+        }
+        #apple-pay-btn {
+            background-color: black;
+            color: white;
+            border: 1px solid #777;
+            /* Simuliertes Logo/Text */
+        }
+        #paypal-express-btn {
+            background-color: #ffc439;
+            color: #16499a;
+            font-size: 1.1em;
+        }
+
+        /* Zahlungs-Methoden Grid (Standard) */
+        .standard-methods-header {
+            color: #aaa;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        #payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .payment-option {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--neon-blue);
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            text-align: center;
+        }
+        .payment-option:hover, .payment-option.selected {
+            border-color: var(--neon-pink);
+            background: rgba(255, 0, 255, 0.1);
+        }
+        .payment-option img {
+            max-height: 40px;
+            margin-bottom: 10px;
+        }
+        .payment-option p {
+            font-weight: bold;
+            color: var(--text-light);
+            margin: 0;
+        }
+        
+        /* Formularbereich */
+        #payment-form-container {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid var(--neon-blue);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            min-height: 200px;
+        }
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: var(--neon-blue);
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .card-details {
+            display: flex;
+            gap: 10px;
+        }
+        .card-details > div {
+            width: 50%;
+        }
+        .cvc-group {
+            width: 30%;
+        }
+        .date-group {
+            width: 70%;
+        }
+        
+        /* Checkout Button */
+        #pay-button {
+            background-color: var(--neon-pink);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.4em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink);
+            width: 100%;
+            margin-top: 30px;
+            transition: opacity 0.3s;
+        }
+        #pay-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Modal Styling (Klarna/PayPal Simulation) */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #1a1a2e;
+            padding: 30px;
+            border: 3px solid var(--neon-pink);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 30px var(--neon-pink);
+            text-align: left;
+        }
+        .modal-content h3 {
+            color: var(--neon-blue);
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed var(--neon-blue);
+            padding-bottom: 10px;
+        }
+        .modal-content input[type="email"], .modal-content input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--neon-pink);
+            border-radius: 4px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+        }
+        .payment-options-klarna button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #klarna-pay-now {
+            background-color: #ffb3c8;
+            color: #000;
+        }
+        #klarna-pay-later, #klarna-installment {
+            background-color: #ccc;
+            color: #000;
+        }
+        
+        /* Lade-Overlay */
+        #loading-overlay {
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            color: var(--neon-blue);
+            font-size: 2em;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 4px solid var(--neon-blue);
+            border-top: 4px solid var(--neon-pink);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="index.html" class="logo">WINTERLIGHT FESTIVAL</a>
+        <nav>
+            <a href="tickets.html" class="nav-button">← Zurück</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1 class="neon-text">Sichere Zahlung</h1>
+        
+        <div id="order-summary">
+            <h2>Bestellübersicht</h2>
+            <div id="summary-items">
+                </div>
+            <div class="summary-total">
+                <span>Zu zahlender Betrag:</span>
+                <span id="display-total">€ 0,00</span>
+            </div>
+        </div>
+        
+        <h3>Express-Zahlung</h3>
+        <div id="express-payments">
+            <button id="apple-pay-btn" class="express-button" onclick="simulateExpressPayment('Apple Pay')">
+                <span style="font-size: 1.2em;"> Pay</span>
+            </button>
+            <button id="google-pay-btn" class="express-button" onclick="simulateExpressPayment('Google Pay')">
+                <span style="font-size: 1.1em;">Google Pay</span>
+            </button>
+            <button id="paypal-express-btn" class="express-button" onclick="simulateModalPayment('PayPal')">
+                PayPal
+            </button>
+        </div>
+
+        <p class="standard-methods-header">--- Oder wählen Sie eine Standardmethode ---</p>
+        <div id="payment-methods">
+            <div class="payment-option" data-method="klarna" onclick="selectPaymentMethod('klarna')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Klarna_Logo_2021.svg" alt="Klarna Logo">
+                <p>Klarna (Rechnung, Raten)</p>
+            </div>
+            <div class="payment-option" data-method="paypal" onclick="selectPaymentMethod('paypal')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal Logo">
+                <p>PayPal (Login)</p>
+            </div>
+            <div class="payment-option" data-method="creditcard" onclick="selectPaymentMethod('creditcard')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/4/47/Visa-Mastercard-Amex.png" alt="Kreditkarten Logos">
+                <p>Kreditkarte (Visa, Mastercard)</p>
+            </div>
+            <div class="payment-option" data-method="onlinebanking" onclick="selectPaymentMethod('onlinebanking')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/07/Sofort_logo.svg" alt="Online Banking Logo">
+                <p>Online Banking (Sofort)</p>
+            </div>
+        </div>
+
+        <div id="payment-form-container">
+            <p id="placeholder-text" style="text-align: center; margin-top: 60px;">Bitte wählen Sie eine Zahlungsmethode.</p>
+            
+            <form id="creditcard-form" style="display: none;" onsubmit="handlePayment(event, 'creditcard')">
+                <div class="input-group">
+                    <label for="card-holder">Karteninhaber</label>
+                    <input type="text" id="card-holder" placeholder="Name auf der Karte" required>
+                </div>
+                <div class="input-group">
+                    <label for="card-number">Kreditkartennummer</label>
+                    <input type="text" id="card-number" placeholder="XXXX XXXX XXXX XXXX" maxlength="16" required>
+                </div>
+                <div class="card-details">
+                    <div class="date-group">
+                        <label for="expiry-date">Ablaufdatum (MM/JJ)</label>
+                        <input type="text" id="expiry-date" placeholder="MM/JJ" maxlength="5" required>
+                    </div>
+                    <div class="cvc-group">
+                        <label for="cvc">CVC/CVV</label>
+                        <input type="text" id="cvc" placeholder="XXX" maxlength="4" required>
+                    </div>
+                </div>
+            </form>
+            
+             <form id="onlinebanking-form" style="display: none;" onsubmit="handlePayment(event, 'onlinebanking')">
+                <div class="input-group">
+                    <label for="bank-iban">IBAN oder Kontonummer (simuliert)</label>
+                    <input type="text" id="bank-iban" placeholder="DE00 0000 0000 0000 0000 00" required>
+                </div>
+                <div class="input-group">
+                    <label for="bank-pin">PIN (Simuliert)</label>
+                    <input type="password" id="bank-pin" placeholder="****" required>
+                </div>
+                <p style="font-size: 0.8em; color: #aaa; text-align: center; margin-top: 20px;">
+                    Hinweis: Sie werden zur simulierten Bankseite weitergeleitet.
+                </p>
+            </form>
+
+        </div>
+
+        <button id="pay-button" disabled onclick="triggerSelectedPayment()">
+            Jetzt sicher bezahlen (€ 0,00)
+        </button>
+
+    </main>
+    
+    <div id="klarna-modal" class="modal" onclick="if(event.target.id === 'klarna-modal') this.style.display = 'none';">
+        <div class="modal-content">
+            <h3>Login mit Klarna (Simuliert)</h3>
+            <p><strong>Gesamtbetrag:</strong> <span id="klarna-display-total">€ 0,00</span></p>
+            <input type="email" placeholder="E-Mail-Adresse / Benutzername (simuliert)" required>
+            <input type="password" placeholder="Passwort (simuliert)" required>
+            <p style="font-size: 0.8em; color: #ffb3c8; margin-bottom: 20px; text-align: center;">Simulierte Login-Daten werden nicht verarbeitet.</p>
+            
+            <div class="payment-options-klarna">
+                <button id="klarna-pay-now" onclick="simulateModalPayment('Klarna - Sofortzahlung')">
+                    Sofort bezahlen (€ 0,00)
+                </button>
+                <button id="klarna-pay-later" onclick="simulateModalPayment('Klarna - Kauf auf Rechnung')">
+                    Rechnung (14 Tage Zahlpause)
+                </button>
+                <button id="klarna-installment" onclick="simulateModalPayment('Klarna - Ratenkauf')">
+                    Ratenkauf (6 Monatsraten)
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="paypal-modal" class="modal" onclick="if(event.target.id === 'paypal-modal') this.style.display = 'none';">
+        <div class="modal-content">
+            <h3>Login mit PayPal (Simuliert)</h3>
+            <p><strong>Gesamtbetrag:</strong> <span id="paypal-display-total">€ 0,00</span></p>
+            <input type="email" placeholder="E-Mail-Adresse (simuliert)" required>
+            <input type="password" placeholder="PayPal-Passwort (simuliert)" required>
+            <p style="font-size: 0.8em; color: #a0a0ff; margin-bottom: 20px; text-align: center;">Simulierte Login-Daten werden nicht verarbeitet.</p>
+            
+            <button class="primary-button" style="background-color: #0070ba; color: white;" onclick="simulateModalPayment('PayPal - Standard Login')">
+                Einloggen und Bezahlen
+            </button>
+        </div>
+    </div>
+    
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loading-text">Zahlung wird verarbeitet...</p>
+    </div>
+
+
+    <script>
+        let orderData = {};
+        let selectedMethod = null;
+        let totalAmount = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const orderDataString = sessionStorage.getItem('orderData');
+            
+            if (!orderDataString) {
+                alert('Es sind keine Bestelldaten vorhanden. Bitte gehen Sie zur Ticket-Auswahl zurück.');
+                window.location.href = 'tickets.html';
+                return;
+            }
+
+            orderData = JSON.parse(orderDataString);
+            totalAmount = parseFloat(orderData.amount);
+            
+            displayOrderSummary(orderData.items, totalAmount);
+            updatePayButton();
+        });
+
+        function displayOrderSummary(items, total) {
+            const container = document.getElementById('summary-items');
+            container.innerHTML = '';
+            
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('summary-item');
+                itemDiv.innerHTML = `<span>${item.quantity} x ${item.name}</span><span>€ ${item.price.toFixed(2).replace('.', ',')}</span>`;
+                container.appendChild(itemDiv);
+            });
+            
+            const totalFormatted = total.toFixed(2).replace('.', ',');
+            document.getElementById('display-total').textContent = `€ ${totalFormatted}`;
+            document.getElementById('klarna-display-total').textContent = `€ ${totalFormatted}`;
+            document.getElementById('paypal-display-total').textContent = `€ ${totalFormatted}`;
+            document.getElementById('klarna-pay-now').textContent = `Sofort bezahlen (€ ${totalFormatted})`;
+        }
+
+        function selectPaymentMethod(method) {
+            // Wenn der Nutzer von den Express-Methoden zu den Standard-Methoden wechselt,
+            // wird der Selektionsstatus des Express-Buttons ignoriert.
+            
+            selectedMethod = method;
+            
+            // 1. Visuelle Auswahl der STANDARD-Optionen aktualisieren
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`.payment-option[data-method="${method}"]`).classList.add('selected');
+            
+            // 2. Formularbereiche zurücksetzen und den richtigen anzeigen
+            document.getElementById('placeholder-text').style.display = 'none';
+            document.getElementById('creditcard-form').style.display = 'none';
+            document.getElementById('onlinebanking-form').style.display = 'none';
+
+            if (method === 'creditcard') {
+                document.getElementById('creditcard-form').style.display = 'block';
+            } else if (method === 'onlinebanking') {
+                document.getElementById('onlinebanking-form').style.display = 'block';
+            }
+            
+            updatePayButton();
+        }
+        
+        function updatePayButton() {
+            const btn = document.getElementById('pay-button');
+            const totalFormatted = totalAmount.toFixed(2).replace('.', ',');
+            
+            btn.textContent = `Jetzt sicher bezahlen (€ ${totalFormatted})`;
+            
+            // Der Button ist nur aktiviert, wenn eine STANDARD-Methode gewählt ist,
+            // da Express-Methoden ihre eigenen Buttons haben.
+            btn.disabled = !(selectedMethod === 'creditcard' || selectedMethod === 'onlinebanking' || selectedMethod === 'klarna' || selectedMethod === 'paypal');
+        }
+
+        function triggerSelectedPayment() {
+            if (!selectedMethod) return;
+
+            // Logik für die Standard-Methoden
+            if (selectedMethod === 'klarna') {
+                document.getElementById('klarna-modal').style.display = 'flex';
+            } else if (selectedMethod === 'paypal') {
+                document.getElementById('paypal-modal').style.display = 'flex';
+            } else if (selectedMethod === 'creditcard') {
+                document.getElementById('creditcard-form').requestSubmit();
+            } else if (selectedMethod === 'onlinebanking') {
+                document.getElementById('onlinebanking-form').requestSubmit();
+            }
+        }
+
+        // --- Simulierte Express-Zahlung (GPay/APay) ---
+        function simulateExpressPayment(paymentName) {
+            // Express-Zahlungen benötigen kein Modal, da sie die Login-Daten vom Gerät nutzen
+            simulateLoading(`Verbindung mit ${paymentName} und Zahlungsbestätigung...`);
+            setTimeout(() => completePayment(paymentName), 1000); // Sehr schnelle Bestätigung
+        }
+
+        // --- Simulierte Modal-Zahlung (Klarna/PayPal Standard) ---
+        function simulateModalPayment(paymentName) {
+            if (paymentName === 'PayPal') {
+                 // Der PayPal Express Button führt direkt zum Login-Modal
+                 document.getElementById('paypal-modal').style.display = 'flex';
+                 return;
+            }
+            
+            // Schließe alle Modals
+            document.getElementById('klarna-modal').style.display = 'none';
+            document.getElementById('paypal-modal').style.display = 'none';
+            
+            // Simuliere kurzen Ladezustand
+            simulateLoading(`Verbindung mit ${paymentName}...`);
+            
+            setTimeout(() => completePayment(paymentName), 1500);
+        }
+
+        // --- Simulierte Formular-Zahlung (Kreditkarte/Online Banking) ---
+        function handlePayment(event, method) {
+            event.preventDefault(); 
+            
+            let paymentName = '';
+            let isValid = true;
+
+            if (method === 'creditcard') {
+                paymentName = 'Kreditkarte';
+                // Einfache Validierung: Karteninhaber gefüllt, 16 Ziffern, MM/JJ Format, 3/4 CVC
+                const cardHolder = document.getElementById('card-holder').value.trim();
+                const cardNum = document.getElementById('card-number').value.replace(/\s/g, '');
+                const expiry = document.getElementById('expiry-date').value;
+                const cvc = document.getElementById('cvc').value;
+
+                if (!cardHolder || cardNum.length !== 16 || !/^\d{2}\/\d{2}$/.test(expiry) || cvc.length < 3) {
+                    alert('Simulierte Validierung fehlgeschlagen: Bitte korrekte Karten-, Namens- und Datumsformate eingeben.');
+                    isValid = false;
+                }
+            } else if (method === 'onlinebanking') {
+                paymentName = 'Online Banking (Sofort)';
+                
+                if (document.getElementById('bank-iban').value.length < 10 || document.getElementById('bank-pin').value.length < 4) {
+                    alert('Simulierte Validierung fehlgeschlagen: Bitte Bankdaten eingeben.');
+                    isValid = false;
+                } else {
+                    simulateLoading('Weiterleitung zur Bank...');
+                    setTimeout(() => {
+                         // Simuliere, dass der Nutzer die Zahlung auf der Bankseite abschließt
+                         document.getElementById('loading-text').textContent = 'Zahlung bei Ihrer Bank bestätigt...';
+                         setTimeout(() => completePayment(paymentName), 1500);
+                    }, 2000);
+                    return; 
+                }
+            }
+
+            if (isValid) {
+                // Simuliere Ladezustand
+                simulateLoading('Zahlung wird verarbeitet...');
+                setTimeout(() => completePayment(paymentName), 1500);
+            }
+        }
+        
+        // --- Hilfsfunktionen ---
+        function simulateLoading(message) {
+            document.getElementById('loading-text').textContent = message;
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+
+        function completePayment(paymentName) {
+            // Speichere die Zahlungsmethode in sessionStorage für die Bestätigungsseite
+            orderData.paymentMethod = paymentName;
+            sessionStorage.setItem('orderData', JSON.stringify(orderData));
+            
+            // Verstecke das Lade-Overlay
+            document.getElementById('loading-overlay').style.display = 'none';
+            
+            // Weiterleitung zur Erfolgsseite
+            window.location.href = 'ticket_success.html';
+        }
+    </script>
+</body>
+</html>
